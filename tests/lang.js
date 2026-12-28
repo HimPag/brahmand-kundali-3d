@@ -106,6 +106,32 @@ const lang = process.argv[3] || 'gu';
     }
 
     UI.left(null);
+    People.save({
+      id: 't',
+      name: { hi: 'आशा', gu: 'આશા', en: 'Asha' }[lang],
+      d: [1990, 8, 14, 6, 30],
+      t: Date.UTC(1990, 7, 14, 1, 0),
+      at: Places.city('Jaisalmer')
+    }, true);
+
+    UI.openOne('t');
+
+    for (const m of 'ngbn') {
+      UI.mode(m);
+      App.run(.3, 1 / 10);
+      look('a person, ' + m);
+      UI.left('place');
+      look('place of a person, ' + m);
+      UI.left(null);
+    }
+
+    UI.toPlace(Places.city('Dwarka'));
+    App.run(.3, 1 / 10);
+    look('other place');
+    UI.left('place');
+    look('place, other than of birth');
+    UI.left(null);
+    UI.openOne('ex');
     UI.cta(true);
     look('first card');
     UI.cta(false);

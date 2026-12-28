@@ -58,7 +58,7 @@ flowchart LR
 | `src/labels.js` | names that never lie on each other |
 | `src/info.js` | natures from the books, with chapter and verse |
 | `src/places.js`, `cities.js` | places, clocks, Google Maps links |
-| `src/people.js` | the charts kept in this browser |
+| `src/people.js` | the charts kept in this browser, each with the place its live sky is seen from: the place of birth, until another one is chosen |
 | `src/forms.js` | the place search and the birth form |
 | `src/ui.js` | buttons, panels, clock, keys, tour |
 | `src/main.js` | state, cameras, the loop, the start |
@@ -79,12 +79,13 @@ You need these only if you want to change the data. The results are already in `
 
 ## Checks
 
-`tests/all.sh` opens the finished page in a browser without a window and uses it like a person does. It runs 74 checks, among them:
+`tests/all.sh` opens the finished page in a browser without a window and uses it like a person does. It runs 77 checks, among them:
 
 - charts for every rising sign, and moments when up to eight grahas stand in one sign;
 - no house of the chart is ever without its name, or at least the number of its sign, down to a window of 568 × 320;
 - births from many countries and years, compared with a second calculation that uses other formulas;
-- 1,227 cases of place names, map links and clocks;
+- 1,234 cases of place names, map links and clocks;
+- from where the live sky is seen: the place of birth, until another place is chosen for this chart, with the birth chart left as it is;
 - every name in the picture is pressed, and the right graha, house or belt must answer;
 - no text lies on another one, in every view, in windows from 360 × 640 to 1920 × 1080;
 - every panel in all three languages, with no letter of another script in it;

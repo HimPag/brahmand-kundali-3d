@@ -1,6 +1,7 @@
-/* node form.js [page.html] make|place|keep : a chart is made the way a person makes it, with mouse and keyboard.
+/* node form.js [page.html] make|place|live|keep : a chart is made the way a person makes it, with mouse and keyboard.
    make  : many births; the moment in UTC and the lagna are compared with values worked out here, by other formulas
    place : names, links and numbers in the field for a place; what leaves the page is looked at (the answers of the internet are played by this test)
+   live  : from where the live sky of a chart is seen: from its place of birth, until another place is chosen for it
    keep  : change, delete, not remembering, opening the page again, damaged or forbidden storage */
 const { browser, tab, ready, fail } = require('./kit');
 
@@ -418,6 +419,251 @@ const state = p => p.evaluate(() => ({
     );
 
     is('errors', p.errs, []);
+  }
+
+  if (part === 'live') {
+    const size = (process.argv[4] || '1280x800').split('x').map(Number), touch = size[0] < 760;
+    let p = await tab(b, { w: size[0], h: size[1], lang: 'en', touch, zone: 'Europe/Berlin' });
+    await ready(p, 'still&nointro');
+    const press = async s => touch ? p.tap(s) : p.click(s), run = (n = 6) => p.evaluate(n => App.run(n, 1 / 20), n), low = await p.evaluate(() => innerHeight <= 520 && innerWidth > innerHeight);
+    const see = () => p.evaluate(() => {
+      const c = document.querySelector('.ck-p');
+
+      return {
+        mode: S.mode,
+        live: S.live,
+        sky: T(PLACE.w.n),
+        z: PLACE.w.z,
+        off: PLACE.w.off,
+        birth: T(PLACE.b.n),
+        lat: PLACE.w.lat,
+        lon: PLACE.w.lon,
+        chip: document.querySelector('#b-place span').textContent.trim(),
+        line: c ? [...c.querySelectorAll('span,em')].map(e => e.textContent).join(', ') : '',
+        tag: document.getElementById('b-place').title,
+        lag: C.lagna.lon,
+        made: C.t,
+        at: T(C.x.at.n)
+      };
+    });
+
+    const mode = async m => {
+            await press(`#u-mode [data-v=${m}]`);
+            await run();
+          },
+          note = () => p.evaluate(() => {
+            const t = document.querySelector('.toast');
+            return t.classList.contains('on') ? t.innerText.replace(/\s+/g, ' ').trim() : '';
+          });
+
+    /* the way to the search is the one a person takes: the name of the place in the line of the clock; in a low window the pin above */
+    const search = async () => {
+            const s = low ? '#b-place' : '.ck-p';
+            await press(s);
+            await p.waitForSelector('#lp-i:visible');
+          },
+          choose = async n => {
+            await search();
+            is('the field for a new place is empty', await p.inputValue('#lp-i'), '');
+            await press('#lp-i');
+            await p.keyboard.type(n);
+            is('only the new name stands in it', await p.inputValue('#lp-i'), n);
+            await p.waitForSelector('#lp-l li');
+            await p.keyboard.press('Enter');
+            await p.waitForTimeout(150);
+            await run();
+          };
+
+    /* what rises there now, by the formula of this test: the house numbers of the live sky must follow it */
+    const rises = async w => {
+      const r = await p.evaluate(() => {
+              const t = S.t;
+
+              return { t, lat: PLACE.w.lat, lon: PLACE.w.lon, one: Wheel.house(1).s, mode: S.mode };
+            }),
+            l = lagna(r.t, r.lat, r.lon),
+            d = Math.min(l % 30, 30 - l % 30);
+
+      n++;
+
+      if (r.mode === 'g' && d > .05 && r.one !== Math.floor(l / 30) + 1)
+        bad.push(`${w}: first house ${r.one}, wanted ${Math.floor(l / 30) + 1}`);
+    };
+
+    /* a chart, then the live sky: it is seen from the place of birth, and that is said */
+    await open(p);
+    await fill(p, { name: 'Asha', d: 14, m: 8, y: 1990, h: 6, mi: 30, ap: 'AM', place: 'Puri' });
+
+    /* a press into a filled field takes the whole name: the next letters replace it */
+    await press('#bf-p-i');
+    await p.keyboard.type('Jaisalmer');
+    is('a new name replaces the old one', await p.inputValue('#bf-p-i'), 'Jaisalmer');
+    await p.waitForSelector('#bf-p-l li');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#bf-p-m:not([hidden])');
+    await send(p);
+    await p.waitForTimeout(150);
+    await run();
+    let r = await see();
+    const made = r.made, lag = r.lag;
+    is(
+      'the birth chart says its place',
+      [r.mode, r.chip, r.line],
+      ['n', 'Birth Jaisalmer', low ? 'Jaisalmer, place of birth' : 'Jaisalmer, place of birth']
+    );
+
+    await mode('g');
+    r = await see();
+    is(
+      'the live sky begins at the place of birth',
+      [r.mode, r.live, r.sky, r.z, r.chip, r.line],
+      ['g', true, 'Jaisalmer', 'Asia/Kolkata', 'Transit Jaisalmer', 'Jaisalmer, place of birth']
+    );
+
+    const t = await note();
+    is(
+      'and that is said, with the way to another place',
+      [/Live transit from Jaisalmer \(place of birth\)/.test(t), /Another place\?/.test(t)],
+      [true, true]
+    );
+
+    await rises('Jaisalmer');
+
+    /* another place, by the search */
+    await choose('Dwarka');
+    r = await see();
+    is('another place', [r.mode, r.live, r.sky, r.chip, r.line], ['g', true, 'Dwarka', 'Transit Dwarka', 'Dwarka']);
+    is('the birth chart did not move', [r.made, r.lag, r.birth, r.at], [made, lag, 'Jaisalmer', 'Jaisalmer']);
+    await rises('Dwarka');
+    await mode('n');
+    r = await see();
+    is('birth again', [r.chip, r.line, r.lag], ['Birth Jaisalmer', 'Jaisalmer, place of birth', lag]);
+    await mode('b');
+    r = await see();
+    is('both: the chosen place', [r.sky, r.chip, r.line], ['Dwarka', 'Transit Dwarka', 'Dwarka']);
+    is('both: houses from the birth', await p.evaluate(() => LAG === C.lagna.sign), true);
+
+    /* every chart has its own */
+    await open(p);
+    await fill(p, { name: 'Ben', d: 4, m: 7, y: 1985, h: 11, mi: 59, ap: 'PM', place: 'New York' });
+    await send(p);
+    await p.waitForTimeout(150);
+    await run();
+    await mode('g');
+    r = await see();
+    is(
+      'the next chart begins at its own place of birth',
+      [r.sky, r.z, r.line],
+      ['New York', 'America/New_York', 'New York, place of birth']
+    );
+
+    await rises('New York');
+    await p.evaluate(() => UI.openOne(People.list().find(x => x.name === 'Asha').id));
+    await run();
+    await mode('g');
+    r = await see();
+    is('the first one still has the chosen place', r.sky, 'Dwarka');
+    await p.reload();
+    await p.waitForFunction(() => window.ready, null, { timeout: 20000 });
+    r = await p.evaluate(() => [People.name(C.x), T(PLACE.w.n), T(PLACE.b.n)]);
+    is('also after opening the page again', r, ['Asha', 'Dwarka', 'Jaisalmer']);
+
+    /* a change of the name keeps it; one press leads back */
+    await p.evaluate(() => {
+      UI.mode('g');
+      App.run(4, 1 / 20);
+      UI.left('me');
+    });
+
+    await press(`#p-left [data-edit="${await p.evaluate(() => C.x.id)}"]`);
+    await fill(p, { name: 'Asha D' });
+    await send(p);
+    await p.waitForTimeout(150);
+    await run();
+    is(
+      'a changed name keeps the chosen place',
+      await p.evaluate(() => [People.name(C.x), T(PLACE.w.n)]),
+      ['Asha D', 'Dwarka']
+    );
+
+    await mode('g');
+    await search();
+    is('the panel shows both places', await p.evaluate(
+      () => [...document.querySelectorAll('#p-left .wh2 button')].map(e => e.innerText.replace(/\s+/g, ' ').trim() + (e.getAttribute('aria-pressed') === 'true' ? ' *' : ''))
+    ), ['Jaisalmer place of birth', 'Where I am ask the browser']);
+
+    await press('#p-left [data-home]');
+    await p.waitForTimeout(150);
+    await run();
+    r = await see();
+    is('one press: back to the place of birth', [r.sky, r.line, r.mode], ['Jaisalmer', 'Jaisalmer, place of birth', 'g']);
+    is(
+      'nothing of it stays in the storage',
+      await p.evaluate(() => JSON.parse(localStorage.getItem('bk3d.charts')).filter(x => x.live).length),
+      0
+    );
+
+    /* from the birth chart the search leads to the live sky */
+    await mode('n');
+    await choose('Puri');
+    r = await see();
+    is(
+      'chosen while the birth chart was open',
+      [r.mode, r.live, r.sky, r.line, r.birth],
+      ['g', true, 'Puri', 'Puri', 'Jaisalmer']
+    );
+
+    /* the clock of an old birth is not the clock of today */
+    await open(p);
+    await fill(p, { name: 'Old', d: 1, m: 6, y: 1905, h: 8, mi: 0, ap: 'AM', place: 'Kolkata', offset: '+5:53:20' });
+    await send(p);
+    await p.waitForTimeout(150);
+    await run();
+    const old = await p.evaluate(() => [C.x.at.off, new Date(C.t).toISOString()]);
+    await mode('g');
+    r = await see();
+    is(
+      'today is told by the clock of today',
+      [old[1], Math.round(old[0] * 60), r.sky, r.off, r.line],
+      ['1905-06-01T02:06:40.000Z', 21200, 'Kolkata', undefined, 'Kolkata, place of birth']
+    );
+
+    /* a guest leaves nothing behind; the example has its own place */
+    await open(p);
+    await fill(p, { name: 'Guest', d: 9, m: 9, y: 1999, h: 9, mi: 9, ap: 'AM', place: 'Tokyo' });
+    await press('#bf-k');
+    await send(p);
+    await p.waitForTimeout(150);
+    await run();
+    await mode('g');
+    await choose('Mathura');
+    is('a guest looks from elsewhere', [(await see()).sky, await p.evaluate(() => /Guest|Tokyo/.test(JSON.stringify({
+      ...localStorage
+    })))], ['Mathura', false]);
+
+    await p.evaluate(() => UI.openOne('ex'));
+    await run();
+    await mode('g');
+    is('the example keeps to its own place', (await see()).sky, 'Ujjain');
+    is('the notice comes twice at most', await p.evaluate(() => {
+      const o = [];
+      UI.openOne(People.list().find(x => x.name === 'Asha D').id);
+
+      for (let i = 0; i < 4; i++) {
+        UI.mode('n');
+        App.run(.2, .05);
+        document.querySelector('.toast').classList.remove('on');
+        UI.mode('g');
+        o.push(document.querySelector('.toast').classList.contains('on'));
+      }
+
+      return o.filter(Boolean).length <= 2 && !o[3];
+    }), true);
+
+    is('errors', p.errs, []);
+    is('only the search asks the internet', p.asked.filter(
+      u => !/^https:\/\/geocoding-api\.open-meteo\.com\/v1\/search\?name=(Jaisalmer|Dwarka|New\+?%?2?0?York|Puri|Kolkata|Tokyo|Mathura)&count=20&language=en&format=json$/.test(u)
+    ), []);
   }
 
   if (part === 'keep') {

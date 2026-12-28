@@ -9,6 +9,9 @@ grep -v '^#' <<'J' | awk -v p="${PART:-1/1}" 'BEGIN{split(p,a,"/")} (NR-1)%a[2]=
 node places.js
 node form.js "$F" make
 node form.js "$F" place
+node form.js "$F" live
+node form.js "$F" live 390x844
+node form.js "$F" live 844x390
 node form.js "$F" keep
 node charts.js "$F" lagna k 1440x900
 node charts.js "$F" lagna s 1366x768

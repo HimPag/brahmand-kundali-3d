@@ -1,7 +1,8 @@
 /* node tests/places.js [folder with src] : names, links, numbers and clocks, without a browser and without the internet */
 const fs=require('fs'),path=require('path'),vm=require('vm'),root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const rd=f=>fs.readFileSync(path.join(root,'src',f),'utf8').replace(/^\s*'use strict';\s*$/gm,'');
-const ctx=vm.createContext({console,Intl,URL,AbortController,setTimeout,clearTimeout,atob});
+const kept=new Map(),localStorage={getItem:k=>kept.has(k)?kept.get(k):null,setItem:(k,v)=>kept.set(k,String(v)),removeItem:k=>kept.delete(k)};
+const ctx=vm.createContext({console,Intl,URL,AbortController,setTimeout,clearTimeout,atob,localStorage});
 vm.runInContext('const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),DEG=Math.PI/180;\n'+['engine/core.js','engine/drishti_data.js','astro_data.js','astro.js','engine/chart.js','cities.js','places.js','people.js'].map(rd).join('\n')+'\nthis.X={Places,People,tzMoment,tzMidnight,tzOff,tzName,tzT,tzD,makeChart,setL:l=>{lang=l;}};',ctx);
 const {Places:P,People,tzMoment,tzMidnight,tzName,tzT,tzD}=ctx.X;let n=0,bad=0;const is=(what,got,want)=>{n++;const a=JSON.stringify(got),b=JSON.stringify(want);if(a!==b){bad++;console.log('✕',what,'\n   got ',a,'\n   want',b);}};
 const at=(s,a,b,name)=>{const r=P.read(s);n++;if(!r||Math.abs(r.lat-a)>.0006||Math.abs(r.lon-b)>.0006||(name!=null&&(r.name||'')!==name)){bad++;console.log('✕ read',s,'→',JSON.stringify(r));}};
@@ -34,7 +35,13 @@ is('names of offsets',[tzName(Date.UTC(2020,0,1),'Asia/Kolkata'),tzName(Date.UTC
 /* every city has a clock, a place on the Earth, and is found by each of its names */
 P.LIST.forEach(c=>{n++;if(!P.okay({...c})||c.z==='UTC'){bad++;console.log('✕ city',c.n.en,c.z);}['en','hi','gu'].forEach(l=>{n++;if(!f(c.n[l]).includes(c.n.en)){bad++;console.log('✕ not found:',c.n[l],f(c.n[l]));}});});
 /* the example, and what is kept */
-is('example',[People.now().id,People.place().n.en,tzD(People.EX.t,'Asia/Kolkata'),tzT(People.EX.t,'Asia/Kolkata')],['ex','Ujjain','1 जन॰ 2007','15:00']);
+is('example',[People.now().id,People.place(People.now()).n.en,tzD(People.EX.t,'Asia/Kolkata'),tzT(People.EX.t,'Asia/Kolkata')],['ex','Ujjain','1 जन॰ 2007','15:00']);
 const x=People.save({id:'a',name:'अ',d:[2000,1,1,0,0],t:Date.UTC(1999,11,31,18,30),at:P.city('Surat')},true);People.open('a');is('opened',People.now().id,'a');People.remove('a');is('removed',[People.now().id,People.list().length],['ex',0]);
 People.save({id:'g',name:'',d:[2000,1,1,0,0],t:Date.UTC(1999,11,31,18,30),at:P.city('Surat')},false);is('guest',[People.list().length,People.kept(People.find('g'))],[1,false]);
+/* from where the live sky of a chart is seen: the place of birth, until another one is chosen for this chart */
+{const mine=(id,at)=>People.save({id,name:id,d:[2000,1,1,0,0],t:Date.UTC(1999,11,31,18,30),at},true),a=mine('p1',P.city('Surat')),b=mine('p2',P.city('Delhi')),w=x=>[People.place(x).n.en,People.atHome(x,People.place(x)),x.at.n.en],D=P.city('Dwarka');
+is('starts at the place of birth',[w(a),w(b)],[['Surat',true,'Surat'],['Delhi',true,'Delhi']]);People.setPlace(a,D);is('another place, for this chart only',[w(a),w(b),People.place(People.EX).n.en],[['Dwarka',false,'Surat'],['Delhi',true,'Delhi'],'Ujjain']);
+const e=mine('p1',P.city('Surat'));is('still there after the chart was changed',w(People.find('p1')),['Dwarka',false,'Surat']);People.setPlace(e,P.city('Surat'));is('back at the place of birth',[w(e),'live' in e],[['Surat',true,'Surat'],false]);
+People.setPlace(People.EX,D);is('the example has a place of its own',[People.place(People.EX).n.en,w(b)],['Dwarka',['Delhi',true,'Delhi']]);is('places used last',People.recent().map(q=>q.n.en).slice(0,2),['Dwarka','Surat']);
+const old=mine('p3',{...P.city('Surat'),off:291});is('a clock typed by hand belongs to the birth, not to today',['off' in People.place(old),old.at.off],[false,291]);['p1','p2','p3'].forEach(i=>People.remove(i));}
 console.log(n-bad+' of '+n+' right');process.exit(bad?1:0);

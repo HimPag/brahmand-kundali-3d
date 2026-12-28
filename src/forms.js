@@ -82,7 +82,7 @@ const Forms = (() => {
   function finder(host, o) {
     const id = o.id;
     let val = o.value || null, list = [], act = -1, run = 0, timer = 0;
-    host.innerHTML = `<label class="fl" for="${id}-i">${o.label}</label><div class="fi">${icon('search')}<input id="${id}-i" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-l" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="${q('City, village or Google Maps link', 'शहर, गाँव या Google Maps link', 'શહેર, ગામ અથવા Google Maps link')}"><button type="button" class="ib" data-gps aria-label="${q('Use my location', 'मेरी अभी की जगह', 'મારી હાલની જગ્યા')}" title="${q('Use my location', 'मेरी अभी की जगह', 'મારી હાલની જગ્યા')}">${icon('aim')}</button></div>
+    host.innerHTML = `<label class="fl" for="${id}-i">${o.label}</label><div class="fi">${icon('search')}<input id="${id}-i" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-l" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="${q('City, village or Maps link', 'शहर, गाँव या Maps link', 'શહેર, ગામ અથવા Maps link')}"><button type="button" class="ib" data-gps aria-label="${q('Use my location', 'मेरी अभी की जगह', 'મારી હાલની જગ્યા')}" title="${q('Use my location', 'मेरी अभी की जगह', 'મારી હાલની જગ્યા')}">${icon('aim')}</button></div>
       <ul class="fr" id="${id}-l" role="listbox" aria-label="${q('Places found', 'मिली हुई जगहें', 'મળેલી જગ્યાઓ')}" hidden></ul><p class="fs" id="${id}-s" role="status" hidden></p><div class="fm" id="${id}-m" hidden></div>`;
 
     const E = k => document.getElementById(id + '-' + k), I = E('i'), U = E('l'), M = E('m');
@@ -147,7 +147,8 @@ const Forms = (() => {
       for (const k of ['off', 'bare']) if (p[k] != null) val[k] = p[k];
 
       if (!document.body.contains(I)) return;
-      I.value = T(val.n);
+      I.value = o.blank ? '' : T(val.n);
+      first = true;
       say(p.guess ? q(
         'The clock of this place is a guess from the nearest city. Please check it.',
         'इस जगह की घड़ी पास के शहर से मानी है। एक बार जाँच लें।',
@@ -244,6 +245,17 @@ const Forms = (() => {
       if (val) I.select();
     });
 
+    /* as in the address bar of a browser: the first press takes the whole name, and what is typed then replaces it; a second press puts the mark between the letters */
+    let first = true;
+    I.addEventListener('blur', () => {
+      first = true;
+    });
+
+    I.addEventListener('click', () => {
+      if (val && first && I.selectionStart === I.selectionEnd) I.setSelectionRange(0, I.value.length);
+      first = false;
+    });
+
     I.addEventListener('keydown', e => {
       const n = list.length, on = !U.hidden;
 
@@ -293,7 +305,7 @@ const Forms = (() => {
     });
 
     if (val) {
-      I.value = T(val.n);
+      if (!o.blank) I.value = T(val.n);
       card();
     }
 

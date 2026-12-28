@@ -6,7 +6,7 @@
 const EARTH_IMG = document.getElementById('earth-src');
 
 /* C: the chart that is open. LAG: the sign in the first house: of the birth, or in the live sky the one that rises now at the place.
-   PLACE: b = where the chart was born, w = from where the live sky is seen */
+   PLACE: b = where the chart was born, w = from where the live sky is seen: the same place, until another one is chosen */
 let C = null, LAG = 1;
 
 const PLACE = { b: null, w: null };
@@ -16,7 +16,11 @@ const TONE = {
   warn: rgb('#ffb52e'),
   risk: rgb('#ff4257'),
   none: rgb('#4f79c9'),
-  lit: rgb('#ffdf9a')
+  lit: rgb('#ffdf9a'),
+  e0: rgb('#ff7426'),
+  e1: rgb('#cf9350').multiplyScalar(1.85),
+  e2: rgb('#b9e2ff'),
+  e3: rgb('#1f9dff')
 };
 
 const KR = { Sun: 4.5, Moon: 4.2, Mars: 4, Mercury: 3.7, Jupiter: 4.7, Venus: 4, Saturn: 3.3, Rahu: 3.6, Ketu: 3.4 };
@@ -56,6 +60,7 @@ const S = {
   kk: 1,
   gv: 0,
   filter: null,
+  lit: 'lit',
   trails: true,
   figs: true,
   sway: true,
@@ -104,6 +109,7 @@ function openChart(x, m) {
     C.id = x.id;
     C.x = x;
     PLACE.b = x.at;
+    PLACE.w = People.place(x);
     DH.h = null;
 
     for (const p in RT)
@@ -1009,7 +1015,7 @@ function update(dt) {
     } else if (flt != null) {
       if (flt) {
         act = 1;
-        tone = 'lit';
+        tone = S.lit;
         hot = .45;
         up = .8;
       } else {
@@ -1842,7 +1848,7 @@ async function start() {
       C.id = x.id;
       C.x = x;
       PLACE.b = x.at;
-      PLACE.w = People.place();
+      PLACE.w = People.place(x);
       LAG = C.lagna.sign;
       S.t = C.t;
     }

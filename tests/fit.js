@@ -1,4 +1,5 @@
-/* node fit.js [page.html] "WxH,WxH" [lang] : do the bars and the panel fit in the window, none outside, none on another? */
+/* node fit.js [page.html] "WxH,WxH" [lang] : do the bars and the panel fit in the window, none outside, none on another?
+   looked at with the example, and in every mode with a long name of a person and of a place */
 const { browser, tab, ready, fail } = require('./kit');
 
 (async () => {
@@ -26,7 +27,7 @@ const { browser, tab, ready, fail } = require('./kit');
       } catch (e) {}
     }));
 
-    const r = await p.evaluate(() => {
+    const look = when => p.evaluate(when => {
       const o = [], R = e => e.getBoundingClientRect(), q = [...document.querySelectorAll('.top h1,#b-me,#b-place,#u-mode,.tools,.leg,.dock .row>*,.dock .life,.pan')].filter(e => !e.hidden && e.offsetParent !== null && R(e).width > 1);
       q.forEach((a, i) => {
         const x = R(a);
@@ -45,8 +46,61 @@ const { browser, tab, ready, fail } = require('./kit');
         });
       });
 
-      return o;
+      /* the line below the clock: every piece inside the window and beside the next one; the button is big enough for a finger's tip */
+      const c = [...document.querySelectorAll('.ck-b>*')].filter(e => e.offsetParent && e.textContent);
+      c.forEach((e, i) => {
+        const x = R(e);
+
+        if (x.left < 0 || x.right > innerWidth) o.push('outside ' + e.className + ' ' + e.textContent);
+
+        if (i && R(c[i - 1]).right > x.left + .5) o.push(e.className + ' on ' + c[i - 1].className);
+
+        if (!e.matches('.ck-p,.ck-n') && e.scrollWidth > e.clientWidth + 1) o.push('cut ' + e.textContent);
+
+        if (e.matches('.ck-p') && (x.height < 25 || x.width < 70))
+          o.push('small ' + Math.round(x.width) + 'x' + Math.round(x.height));
+      });
+
+      if (document.querySelector('.ck-b') && document.querySelector('.ck-b').offsetParent && !c.some(e => e.matches('.ck-p')))
+        o.push('no name of a place');
+
+      return o.map(s => when + s);
+    }, when);
+
+    let r = await look('');
+    await p.evaluate(() => {
+      UI.clear();
+      People.save({
+        id: 'long',
+        name: 'Venkatalakshminarayana Subrahmanyam Iyer',
+        d: [1990, 8, 14, 6, 30],
+        t: Date.UTC(1990, 7, 14, 1, 0),
+        at: {
+          lat: 13.27,
+          lon: 79.58,
+          n: 'Venkatanarasimharajuvaripeta',
+          st: 'Andhra Pradesh',
+          cc: 'IN',
+          z: 'Asia/Kolkata'
+        }
+      }, true);
+
+      UI.openOne('long');
     });
+
+    for (const m of 'ngb') {
+      await p.evaluate(m => {
+        UI.mode(m);
+        App.run(3, 1 / 15);
+        document.getAnimations().forEach(a => {
+          try {
+            a.finish();
+          } catch (e) {}
+        });
+      }, m);
+
+      r = r.concat(await look('long names, mode ' + m + ': '));
+    }
 
     wrong += r.length + p.errs.length;
     console.log(z, lng, p.errs.join(' '), r.length ? 'WRONG ' + r.join(' | ') : 'fits');

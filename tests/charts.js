@@ -77,6 +77,13 @@ const [,,, part = 'lagna', view = 'k', size = '1366x768'] = process.argv, [w, h]
             UI.mode('n');
             UI.view(view);
           },
+          /* the notice "transit from the place of birth" stands over the picture for some seconds only: what is looked at here is the picture without it */
+          both = t => {
+            UI.mode('b');
+            document.querySelector('.toast').classList.remove('on');
+            S.walls = null;
+            UI.jump(t);
+          },
           langs = ['hi', 'en', 'gu'];
 
     const crowded = (a, b, min) => {
@@ -123,15 +130,31 @@ const [,,, part = 'lagna', view = 'k', size = '1366x768'] = process.argv, [w, h]
         App.run(1.2, 1 / 15);
         look(n + ' ' + PL[L % 9]);
         UI.clear();
-        UI.mode('b');
-        UI.jump(Date.UTC(2026, L - 1, 9, L * 2));
+        both(Date.UTC(2026, L - 1, 9, L * 2));
         App.run(3.4, 1 / 15);
         look(n + ' with transit');
         houses(n + ' with transit');
         UI.clear();
       }
     } else {
-      const at = Places.city('Ujjain'), A = [...crowded(Date.UTC(1890, 0, 1), Date.UTC(1970, 0, 1), 7), ...crowded(Date.UTC(1970, 0, 1), Date.UTC(2060, 0, 1), 6)];
+      const at = Places.city('Ujjain'),
+            A = [
+              ...crowded(Date.UTC(1890, 0, 1), Date.UTC(1970, 0, 1), 7),
+              ...crowded(Date.UTC(1970, 0, 1), Date.UTC(2060, 0, 1), 6),
+              [Date.UTC(1962, 1, 4, 6), 8]
+            ];
+
+      most = 8;
+      {
+        const c = {};
+        PL.forEach(q => {
+          const s = sg(AST.lon(q, Date.UTC(1962, 1, 4, 6)));
+          c[s] = (c[s] || 0) + 1;
+        });
+
+        if (Math.max(...Object.values(c)) !== 8) out.push('4 Feb 1962 does not have eight grahas in one sign');
+      }
+
       A.forEach(([t, m], i) => {
         UI.setLang(langs[i % 3]);
         const n = m + ' together ' + new Date(t).toISOString().slice(0, 10) + ' ' + lang;
@@ -143,8 +166,7 @@ const [,,, part = 'lagna', view = 'k', size = '1366x768'] = process.argv, [w, h]
         App.run(1.2, 1 / 15);
         look(n + ' Saturn');
         UI.clear();
-        UI.mode('b');
-        UI.jump(t + 3 * 36e5);
+        both(t + 3 * 36e5);
         App.run(3.4, 1 / 15);
         look(n + ' twice');
         UI.pickHouse(((POS.Sun.sign - LAG + 12) % 12) + 1);

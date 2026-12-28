@@ -128,7 +128,7 @@ const UI = (() => {
 
   /* whose chart, and from where the live sky is seen */
   function names() {
-    const n = People.name(C.x), p = T(PLACE.w.n), b = E['b-me'], a = E['b-place'];
+    const n = People.name(C.x), m = S.mode, birth = m === 'n', p = T(placeNow().n), b = E['b-me'], a = E['b-place'], own = !birth && !C.x.ex && People.atHome(C.x, PLACE.w);
     qs('span', b).textContent = C.x.ex ? q('Make your kundali', 'अपनी कुंडली बनाएँ', 'તમારી કુંડળી બનાવો') : n;
     b.classList.toggle('call', !!C.x.ex);
     b.setAttribute('aria-label', C.x.ex ? q(
@@ -142,14 +142,24 @@ const UI = (() => {
     ));
 
     b.title = b.getAttribute('aria-label');
-    qs('span', a).textContent = p;
-    a.setAttribute(
-      'aria-label',
-      q(`Live sky from ${p}. Look for another place`, `लाइव आसमान: ${p}। दूसरी जगह खोजें`, `લાઇવ આકાશ: ${p}. બીજી જગ્યા શોધો`)
-    );
+    qs('span', a).innerHTML = `<i>${birth ? q('Birth', 'जन्म', 'જન્મ') : q('Transit', 'गोचर', 'ગોચર')}</i> ${esc(p)}`;
+    a.classList.toggle('live-p', !birth);
+    a.setAttribute('aria-label', birth ? q(
+      `Birth chart from ${p}. Choose the place for the live transit`,
+      `जन्म कुंडली: ${p}। गोचर लाइव की जगह चुनें`,
+      `જન્મ કુંડળી: ${p}. ગોચર લાઇવની જગ્યા પસંદ કરો`
+    ) : own ? q(
+      `Live transit from ${p}, the place of birth. Look for another place`,
+      `गोचर लाइव: ${p}, यानी जन्म स्थान। दूसरी जगह खोजें`,
+      `ગોચર લાઇવ: ${p}, એટલે કે જન્મસ્થળ. બીજી જગ્યા શોધો`
+    ) : q(
+      `Live transit from ${p}. Look for another place`,
+      `गोचर लाइव: ${p}। दूसरी जगह खोजें`,
+      `ગોચર લાઇવ: ${p}. બીજી જગ્યા શોધો`
+    ));
 
     a.title = a.getAttribute('aria-label');
-    E.who.textContent = `${n} · ${p}`;
+    E.who.textContent = birth ? `${n} · ${p}` : `${m === 'b' ? n + ' + ' : ''}${q('transit', 'गोचर', 'ગોચર')} · ${p}`;
   }
 
   const mark = (el, v) => qsa('button[data-v]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === String(v))));
@@ -168,7 +178,10 @@ const UI = (() => {
     document.documentElement.style.setProperty('--top', t.offsetHeight + 'px');
 
     /* how high the controls reach */
-    if (!sheet) document.documentElement.style.setProperty('--dock', d.offsetHeight - qs('.row', d).offsetTop + 'px');
+    if (!sheet)
+      document.documentElement.style.setProperty('--dock', d.offsetHeight - Math.min(qs('.row', d).offsetTop, E.clock.offsetTop) + 'px');
+
+    tight();
     const mo = E['u-mode'], cd = E.cta, cw = nar || cd.hidden ? 0 : cd.offsetWidth + 16;
     S.dom = {
       t: nar ? t.offsetHeight + 4 : mo.offsetTop + mo.offsetHeight + 10,
@@ -238,6 +251,8 @@ const UI = (() => {
       }
     });
 
+    names();
+
     if (S.sel) {
       if (m === 'n') S.sel = { layer: 'natal', p: S.sel.p };
       else if (from === 'n') S.sel = { layer: 'tr', p: S.sel.p };
@@ -253,6 +268,8 @@ const UI = (() => {
     seek();
 
     if (openL === 'list') left('list', true);
+
+    if (from === 'n') fromHere();
   }
 
   function view(v, quiet) {
@@ -425,6 +442,7 @@ const UI = (() => {
     if (S.mode === 'n') {
       S.mode = 'b';
       mark(E['u-mode'], 'b');
+      names();
     }
 
     travel(() => {
@@ -460,9 +478,39 @@ const UI = (() => {
     seek();
   }
 
+  /* the live sky of a chart begins at its place of birth; twice it is said where another place is chosen */
+  let told = 0;
+  const tagHome = p => !C.x.ex && People.atHome(C.x, p) ? ` (${q('place of birth', 'जन्म स्थान', 'જન્મસ્થળ')})` : '';
+
+  function fromHere() {
+    if (C.x.ex || S.intro || told > 1) return;
+    told++;
+    const p = PLACE.w, b = qs('.ck-p', root);
+    toast(
+      `${ic('pin')} <span>${q(`Live transit from ${esc(T(p.n))}`, `गोचर: ${esc(T(p.n))}`, `ગોચર: ${esc(T(p.n))}`)}${tagHome(p)}<small>${b && b.offsetParent ? q(
+  'Another place? Press the name of the place.',
+  'दूसरी जगह से देखना हो तो जगह का नाम दबाएँ।',
+  'બીજી જગ્યાએથી જોવું હોય તો જગ્યાનું નામ દબાવો.'
+) : q(
+  'Another place? Press the pin above.',
+  'दूसरी जगह से देखना हो तो ऊपर वाला पिन दबाएँ।',
+  'બીજી જગ્યાએથી જોવું હોય તો ઉપરની પિન દબાવો.'
+)}</small></span>`,
+      5600
+    );
+
+    [b, E['b-place']].forEach(e => {
+      if (!e) return;
+      e.classList.remove('see');
+      void e.offsetWidth;
+      e.classList.add('see');
+    });
+  }
+
   /* another place for the live sky: in the ring one flies to it on the Earth; the chart turns to the sign that rises there */
   function toPlace(p) {
-    People.setPlace(p);
+    People.setPlace(C.x, p);
+    told = 2;
     left(null);
     cta(false);
     stopTour();
@@ -485,7 +533,9 @@ const UI = (() => {
     }
 
     const a = AST.asc(S.t, p.lat, p.lon);
-    toast(`${ic('pin')} ${esc(T(p.n))} · ${q('rising', 'उदय', 'ઉદય')} ${esc(sName(signOf(a)))} ${Math.floor(a % 30)}°`);
+    toast(
+      `${ic('pin')} ${esc(T(p.n))}${tagHome(p)} · ${q('rising', 'उदय', 'ઉદય')} ${esc(sName(signOf(a)))} ${Math.floor(a % 30)}°`
+    );
   }
 
   function speed() {
@@ -503,12 +553,29 @@ const UI = (() => {
   const two = n => String(n).padStart(2, '0');
   let ck = '';
 
+  /* a long name of a place: the small words beside it are shown whole or not at all */
+  function tight() {
+    [['.ck-p em', 1e4], ['.ck-n', 44]].forEach(([s, least]) => {
+      const e = qs(s, root);
+
+      if (!e) return;
+      e.hidden = false;
+
+      if (e.offsetWidth < least && e.scrollWidth > e.clientWidth) e.hidden = true;
+    });
+  }
+
   function clock(f) {
+    const nm = x => `<button type="button" class="ck-p" data-a="place" title="${esc(E['b-place'].title)}">${ic('pin')}<span>${esc(T(x.n))}</span>${C.x.ex || !People.atHome(C.x, x) ? '' : `<em>${q('place of birth', 'जन्म स्थान', 'જન્મસ્થળ')}</em>`}${S.mode === 'n' ? '' : ic('search')}</button>`;
     const n = S.mode === 'n', t = S.t, k = n ? 'n' : S.live ? 'l' : S.fast ? 'f' + S.rate : Math.abs(S.rate) > 1 && S.play ? 'h' : 'r', pl = placeNow(), z = zoneOf(pl);
 
     if (f || ck !== k + lang) {
       ck = k + lang;
-      E.clock.innerHTML = n ? `<div class="ck-a"><b>${tzD(C.t, z, 'long')}</b><i>${C.x.nt ? '' : tzT(C.t, z)}</i></div><div class="ck-b">${esc(People.name(C.x))} · ${esc(T(pl.n))} · ${C.x.nt ? q('time not known, noon taken', 'समय पता नहीं, दोपहर 12 माना', 'સમય ખબર નથી, બપોરના 12 માન્યા') : tzName(C.t, z)}</div>` : `<div class="ck-a"><b id="ck-d"></b><i id="ck-t"></i>${S.live ? `<em class="live">${q('LIVE', 'लाइव', 'લાઇવ')}</em>` : ''}</div><div class="ck-b"><span>${esc(T(pl.n))}</span> · <span id="ck-i"></span></div>`;
+      const on = E.clock.contains(document.activeElement);
+      E.clock.innerHTML = n ? `<div class="ck-a"><b>${tzD(C.t, z, 'long')}</b><i>${C.x.nt ? '' : tzT(C.t, z)}</i></div><div class="ck-b"><span class="ck-n">${esc(People.name(C.x))}</span>${nm(pl)}<span>${C.x.nt ? q('time not known, noon taken', 'समय पता नहीं, दोपहर 12 माना', 'સમય ખબર નથી, બપોરના 12 માન્યા') : tzName(C.t, z)}</span></div>` : `<div class="ck-a"><b id="ck-d"></b><i id="ck-t"></i>${S.live ? `<em class="live">${q('LIVE', 'लाइव', 'લાઇવ')}</em>` : ''}</div><div class="ck-b">${nm(pl)}<span id="ck-i"></span></div>`;
+      tight();
+
+      if (on) qs('.ck-p', root).focus({ preventScroll: true });
     }
 
     if (n) return;
@@ -1200,13 +1267,23 @@ const UI = (() => {
 
       list();
     } else if (k === 'place') {
-      const cur = PLACE.w;
-      chips = People.recent().concat(KNOWN.map(Places.city)).filter((p, i, a) => Places.far(p, cur) > .05 && a.findIndex(q => Places.far(p, q) < .05) === i).slice(0, 8);
-      P.innerHTML = head(q('The sky of which place?', 'कहाँ का आसमान देखें?', 'ક્યાંનું આકાશ જોવું?')) + `<p class="lead">${q(
-  'Choose any place on the Earth: you see its sky of now, and the houses as they stand there.',
-  'पृथ्वी की कोई भी जगह चुनें: वहीं का अभी का आसमान और वहीं के भाव दिखेंगे।',
-  'પૃથ્વીની કોઈ પણ જગ્યા પસંદ કરો: ત્યાંનું હમણાંનું આકાશ અને ત્યાંના ભાવ દેખાશે.'
-)}</p><div class="fd" id="lp"></div><h3>${q('Or one of these', 'या इनमें से एक', 'અથવા આમાંથી એક')}</h3><div class="cps">${chips.map((p, i) => `<button type="button" class="cp bt" data-go="${i}">${esc(T(p.n))}</button>`).join('')}</div>
+      const cur = PLACE.w, home = People.home(C.x), at = People.atHome(C.x, cur), n = S.mode === 'n', who = esc(People.name(C.x)), bn = esc(T(home.n));
+      chips = People.recent().concat(KNOWN.map(Places.city)).filter((p, i, a) => Places.far(p, cur) > .05 && Places.far(p, home) > .05 && a.findIndex(q => Places.far(p, q) < .05) === i).slice(0, 8);
+      const born = C.x.ex ? '' : `<h3>${q('The birth chart', 'जन्म कुंडली', 'જન્મ કુંડળી')}</h3><p class="lead">${q(
+  `${who}: made from ${bn}, the place of birth. It stays so, whatever place is chosen for the transit.`,
+  `${who}: ${bn} से बनी है, जहाँ जन्म हुआ। गोचर की जगह बदलने से यह नहीं बदलती।`,
+  `${who}: ${bn} પરથી બની છે, જ્યાં જન્મ થયો. ગોચરની જગ્યા બદલવાથી આ બદલાતી નથી.`
+)} <button type="button" class="lk" data-edit="${esc(C.x.id)}">${q('Change the place of birth', 'जन्म स्थान बदलें', 'જન્મસ્થળ બદલો')}</button></p>`;
+
+      const both = n && born;
+      P.innerHTML = head(
+        both ? q('From which place?', 'किस जगह से देखें?', 'કઈ જગ્યાએથી જોવું?') : q('Live transit: from which place?', 'गोचर लाइव किस जगह से देखें?', 'ગોચર લાઇવ કઈ જગ્યાએથી જોવું?')
+      ) + (both ? born + `<h3>${q('Transit, live', 'गोचर लाइव', 'ગોચર લાઇવ')}</h3>` : '') + `<p class="lead">${q(
+  'You see the sky of now over the chosen place, and the houses as they stand there.',
+  'चुनी हुई जगह का अभी का आसमान और वहीं के भाव दिखेंगे।',
+  'પસંદ કરેલી જગ્યાનું હમણાંનું આકાશ અને ત્યાંના ભાવ દેખાશે.'
+)}</p>
+        <div class="cps wh2"><button type="button" class="cp bt" data-home="1" aria-pressed="${at}">${ic(C.x.ex ? 'spark' : 'user')}<span><b>${bn}</b><i>${C.x.ex ? q('place of the example', 'उदाहरण की जगह', 'ઉદાહરણની જગ્યા') : q('place of birth', 'जन्म स्थान', 'જન્મસ્થળ')}</i></span></button><button type="button" class="cp bt" data-here="1">${ic('aim')}<span><b>${q('Where I am', 'मैं अभी जहाँ हूँ', 'હું હમણાં જ્યાં છું')}</b><i>${q('ask the browser', 'ब्राउज़र से पूछें', 'બ્રાઉઝરને પૂછો')}</i></span></button></div><div class="fd" id="lp"></div><h3>${q('Or one of these', 'या इनमें से एक', 'અથવા આમાંથી એક')}</h3><div class="cps">${chips.map((p, i) => `<button type="button" class="cp bt" data-go="${i}">${esc(T(p.n))}</button>`).join('')}</div>${both ? '' : born}
         <p class="fine">${q(
   'From Google Maps you can paste a long link, or the two numbers that appear when you press long on a spot. What you type goes to the free search of Open-Meteo (names: GeoNames); the positions of the planets are worked out here, in your browser.',
   'Google Maps से लंबा link चिपका सकते हैं, या नक्शे में किसी जगह को देर तक दबाने पर जो दो नंबर आते हैं, वे। यहाँ लिखा नाम Open-Meteo की मुफ़्त खोज को जाता है (नाम: GeoNames); ग्रहों की गणना यहीं, आपके ब्राउज़र में होती है।',
@@ -1253,9 +1330,9 @@ const UI = (() => {
   'નક્ષત્રો રાશિ-ચક્ર અને આકાશની ઉપર ઊભાં છે: ગોળ મુદ્રામાં ચિહ્ન, નીચે નામ, અને નાના અક્ષરોમાં દેવતા (સ્વભાવ). નજીક આવતાં વધુ સ્પષ્ટ દેખાય છે; સ્પર્શતાં આખી પેનલ ખૂલે છે.'
 )}</li>
           <li>${q(
-  '"Birth chart": the moment of a birth, standing still. "Transit, live": the sky of now over the chosen place; the sign that rises there stands in the first house, so the wheel turns on by one sign about every two hours. "Both": the gems are the birth planets, fixed for life; the moving bodies are the sky of now.',
-  '"जन्म": जन्म का क्षण, ठहरा हुआ। "गोचर लाइव": चुनी हुई जगह का अभी का आसमान; वहाँ जो राशि उग रही है वही पहले भाव में रहती है, इसलिए चक्र लगभग हर दो घंटे में एक राशि आगे घूमता है। "दोनों": रत्न जन्म के ग्रह हैं, जीवन भर स्थिर; चलते पिंड अभी का आसमान हैं।',
-  '"જન્મ": જન્મની ક્ષણ, સ્થિર. "ગોચર લાઇવ": પસંદ કરેલી જગ્યાનું હમણાંનું આકાશ; ત્યાં જે રાશિ ઊગે છે તે જ પહેલા ભાવમાં રહે છે, તેથી ચક્ર લગભગ દર બે કલાકે એક રાશિ આગળ ફરે છે. "બંને": રત્નો જન્મના ગ્રહો છે, જીવનભર સ્થિર; ચાલતા પિંડ હમણાંનું આકાશ છે.'
+  '"Birth chart": the moment of a birth, standing still. "Transit, live": the sky of now over the chosen place; the sign that rises there stands in the first house, so the wheel turns on by one sign about every two hours. At first that is the place of birth; press the name of the place below the clock to look from anywhere else. "Both": the gems are the birth planets, fixed for life; the moving bodies are the sky of now.',
+  '"जन्म": जन्म का क्षण, ठहरा हुआ। "गोचर लाइव": चुनी हुई जगह का अभी का आसमान; वहाँ जो राशि उग रही है वही पहले भाव में रहती है, इसलिए चक्र लगभग हर दो घंटे में एक राशि आगे घूमता है। शुरू में यह जगह जन्म स्थान ही है; कहीं और से देखना हो तो घड़ी के नीचे जगह का नाम दबाएँ। "दोनों": रत्न जन्म के ग्रह हैं, जीवन भर स्थिर; चलते पिंड अभी का आसमान हैं।',
+  '"જન્મ": જન્મની ક્ષણ, સ્થિર. "ગોચર લાઇવ": પસંદ કરેલી જગ્યાનું હમણાંનું આકાશ; ત્યાં જે રાશિ ઊગે છે તે જ પહેલા ભાવમાં રહે છે, તેથી ચક્ર લગભગ દર બે કલાકે એક રાશિ આગળ ફરે છે. શરૂઆતમાં આ જગ્યા જન્મસ્થળ જ છે; બીજેથી જોવું હોય તો ઘડિયાળ નીચે જગ્યાનું નામ દબાવો. "બંને": રત્નો જન્મના ગ્રહો છે, જીવનભર સ્થિર; ચાલતા પિંડ હમણાંનું આકાશ છે.'
 )} ${src(T(BK.ph) + ' 2.29')}</li>
           <li>${q(
   'Keys: 1 2 3 view, J G D what to show, / place, N charts, arrows turn, space stops time, [ ] next planet, Esc closes.',
@@ -1356,8 +1433,9 @@ const UI = (() => {
     if (k === 'place') {
       const f = Forms.finder(qs('#lp', P), Object.assign({
         id: 'lp',
-        label: q('City, village or link', 'शहर, गाँव या link', 'શહેર, ગામ અથવા link'),
+        label: q('Or look for any place on the Earth', 'या दुनिया की कोई भी जगह खोजें', 'અથવા દુનિયાની કોઈ પણ જગ્યા શોધો'),
         value: PLACE.w,
+        blank: true,
         t: () => S.t,
         pick(p, ok) {
           if (p && ok) toPlace(p);
@@ -1522,6 +1600,7 @@ const UI = (() => {
       S.t = C.t;
       sky(0);
       mark(E['u-mode'], 'n');
+      names();
       clock(true);
       speed();
       life();
@@ -1676,7 +1755,7 @@ const UI = (() => {
     qs('span', E['b-tour']).textContent = q('Tour', 'सैर', 'સફર');
   }
 
-  function toast(h) {
+  function toast(h, ms) {
     const t = E.toast;
     t.innerHTML = h;
     t.classList.add('on');
@@ -1685,7 +1764,7 @@ const UI = (() => {
     toast.t = setTimeout(() => {
       t.classList.remove('on');
       S.walls = null;
-    }, 4200);
+    }, ms || 4200);
   }
 
   function crossed(p, s) {
@@ -2067,11 +2146,15 @@ const UI = (() => {
     addEventListener('pointercancel', free);
     root.addEventListener('click', e => {
       const a = e.target.closest('[data-a]'), p = e.target.closest('[data-pick]'), f = e.target.closest('[data-f]'), h = e.target.closest('.dr[data-h]'), nk = e.target.closest('[data-nak]');
-      const c = e.target.closest('[data-go],[data-open],[data-edit],[data-del],[data-new],[data-lang]'), D = c && c.dataset;
+      const c = e.target.closest('[data-home],[data-here],[data-go],[data-open],[data-edit],[data-del],[data-new],[data-lang]'), D = c && c.dataset;
 
       if (c) {
         if (D.lang)
           setLang(D.lang);
+        else if (D.home)
+          toPlace(People.home(C.x));
+        else if (D.here)
+          qs('#lp [data-gps]', root).click();
         else if (D.go)
           toPlace(chips[+D.go]);
         else if (D.open) {
@@ -2109,6 +2192,8 @@ const UI = (() => {
           look(!S.close);
         } else if (k === 'me')
           left('me');
+        else if (k === 'place')
+          left('place');
         else if (k === 'live') {
           cta(false);
           mode('g');
@@ -2143,7 +2228,7 @@ const UI = (() => {
             S.nf = new Set(Array.from({ length: 27 }, (_, z) => z + 1).filter(x.q));
 
             if (S.view === 'k') view('c', true);
-          } else S.filter = new Set(Array.from({
+          } else S.lit = i ? 'lit' : 'e' + j, S.filter = new Set(Array.from({
             length: 12
           }, (_, z) => z + 1).filter(s => x.f ? x.f(s) : x.h.includes(hFrom(LAG, s))));
 

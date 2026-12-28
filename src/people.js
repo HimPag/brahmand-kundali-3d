@@ -6,6 +6,18 @@
 'use strict';
 const People = (() => {
   const EX = { id: 'ex', ex: 1, d: [2007, 1, 1, 15, 0], t: Date.UTC(2007, 0, 1, 9, 30), at: Places.city('Ujjain') };
+
+  /* the live sky of a chart is seen from its place of birth until another place is chosen for it (x.live); the birth chart never changes by that.
+       the clock is that of today: one typed by hand for an old birth is left out */
+  const home = x => {
+          const p = Object.assign({}, x.at);
+
+          if (p.off != null && p.z !== 'UTC') delete p.off;
+
+          return p;
+        },
+        same = (a, b) => Places.far(a, b) < .02;
+
   const okay = x => !!x && typeof x.id === 'string' && isFinite(x.t) && x.t >= T_MIN && x.t <= T_MAX && Array.isArray(x.d) && x.d.length === 5 && x.d.every(isFinite) && Places.okay(x.at);
   let all = store.get('charts', []), cur = store.get('cur', 'ex'), guest = null;
   all = Array.isArray(all) ? all.filter(okay) : [];
@@ -24,7 +36,9 @@ const People = (() => {
 
     /* a guest is not written down: he is gone when the page is closed */
     save(x, remember) {
-      const i = all.findIndex(y => y.id === x.id);
+      const i = all.findIndex(y => y.id === x.id), was = guest && guest.id === x.id ? guest : all[i];
+
+      if (was && was.live && !x.live) x.live = was.live;
 
       if (remember) {
         if (guest && guest.id === x.id) guest = null;
@@ -52,13 +66,21 @@ const People = (() => {
     },
 
     name: x => x.ex ? T(L3('Example', 'उदाहरण', 'ઉદાહરણ')) : x.name || T(L3('No name', 'बिना नाम', 'નામ વિના')),
-    place() {
-      const p = store.get('place', null);
-      return Places.okay(p) ? p : EX.at;
+    home,
+    atHome: (x, p) => same(p, x.at),
+    place(x) {
+      const p = x.ex ? store.get('place', null) : x.live;
+      return Places.okay(p) ? p : home(x);
     },
 
-    setPlace(p) {
-      store.set('place', p);
+    setPlace(x, p) {
+      if (x.ex)
+        store.set('place', p);
+      else {
+        if (same(p, x.at)) delete x.live; else x.live = p;
+        keep();
+      }
+
       const r = this.recent().filter(q => Places.far(p, q) > .05);
       r.unshift(p);
       store.set('recent', r.slice(0, 6));

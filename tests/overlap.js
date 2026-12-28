@@ -241,6 +241,47 @@ const { browser, tab, ready, fail } = require('./kit');
         UI.clear();
       }
 
+      People.save({
+        id: 'long',
+        name: 'Venkatalakshminarayana Iyer',
+        d: [1990, 8, 14, 6, 30],
+        t: Date.UTC(1990, 7, 14, 1, 0),
+        at: {
+          lat: 13.27,
+          lon: 79.58,
+          n: 'Venkatanarasimharajuvaripeta',
+          st: 'Andhra Pradesh',
+          cc: 'IN',
+          z: 'Asia/Kolkata'
+        }
+      }, true);
+
+      UI.openOne('long');
+
+      for (const [m, v] of ['nk', 'gk', 'nc', 'bc', 'ns', 'gs']) {
+        UI.mode(m);
+        UI.view(v);
+        App.run(6, 1 / 20);
+        look('long names ' + m + v);
+        UI.left('place');
+        App.run(2, 1 / 20);
+        look('long names, place panel ' + m + v);
+        UI.left(null);
+      }
+
+      UI.view('k');
+      UI.toPlace({
+        lat: 19.8876,
+        lon: 86.0945,
+        n: 'Konark Sun Temple, the place of the great chariot',
+        st: 'Odisha',
+        cc: 'IN',
+        z: 'Asia/Kolkata'
+      });
+
+      App.run(5, 1 / 20);
+      look('another place, long name');
+
       return { out, n, NP };
     });
 
