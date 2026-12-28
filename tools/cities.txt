@@ -1,0 +1,283 @@
+# English | हिन्दी | ગુજરાતી | country | other names (also searched)
+# after the country: "@State" when the name is not unique, "=Name" when GeoNames spells it in another way
+Delhi|दिल्ली|દિલ્હી|IN|New Delhi,नई दिल्ली,Dilli
+Mumbai|मुंबई|મુંબઈ|IN|Bombay,बंबई
+Kolkata|कोलकाता|કોલકાતા|IN|Calcutta,कलकत्ता
+Chennai|चेन्नई|ચેન્નઈ|IN|Madras,मद्रास
+Bengaluru|बेंगलुरु|બેંગલુરુ|IN|Bangalore,Banglore,बैंगलोर,बंगलौर
+Hyderabad|हैदराबाद|હૈદરાબાદ|IN
+Ahmedabad|अहमदाबाद|અમદાવાદ|IN|Amdavad,Ahemdabad
+Pune|पुणे|પુણે|IN|Poona,पूना
+Surat|सूरत|સુરત|IN
+Jaipur|जयपुर|જયપુર|IN
+Lucknow|लखनऊ|લખનઉ|IN
+Kanpur|कानपुर|કાનપુર|IN
+Nagpur|नागपुर|નાગપુર|IN
+Indore|इंदौर|ઇન્દોર|IN
+Bhopal|भोपाल|ભોપાલ|IN
+Patna|पटना|પટના|IN
+Vadodara|वडोदरा|વડોદરા|IN|Baroda,बड़ौदा
+Rajkot|राजकोट|રાજકોટ|IN
+Varanasi|वाराणसी|વારાણસી|IN|Banaras,Kashi,काशी,बनारस,કાશી
+Ujjain|उज्जैन|ઉજ્જૈન|IN|Avantika,Ujjayini,अवंतिका,उज्जयिनी
+Mathura|मथुरा|મથુરા|IN
+Vrindavan|वृंदावन|વૃંદાવન|IN
+Gokul|गोकुल|ગોકુળ|IN@Uttar Pradesh
+Govardhan|गोवर्धन|ગોવર્ધન|IN@Uttar Pradesh
+Nathdwara|नाथद्वारा|નાથદ્વારા|IN
+Kankroli|कांकरोली|કાંકરોલી|IN
+Ayodhya|अयोध्या|અયોધ્યા|IN
+Prayagraj|प्रयागराज|પ્રયાગરાજ|IN|Allahabad,इलाहाबाद
+Haridwar|हरिद्वार|હરિદ્વાર|IN
+Rishikesh|ऋषिकेश|ઋષિકેશ|IN|Hrishikesh,हृषिकेश
+Dwarka|द्वारका|દ્વારકા|IN@Gujarat
+Puri|पुरी|પુરી|IN|Jagannath Puri,जगन्नाथ पुरी
+Tirupati|तिरुपति|તિરુપતિ|IN
+Rameswaram|रामेश्वरम|રામેશ્વરમ|IN
+Kanchipuram|कांचीपुरम|કાંચીપુરમ|IN
+Omkareshwar|ओंकारेश्वर|ઓમકારેશ્વર|IN
+Shirdi|शिरडी|શિરડી|IN
+Pandharpur|पंढरपुर|પંઢરપુર|IN
+Gaya|गया|ગયા|IN
+Bodh Gaya|बोधगया|બોધગયા|IN
+Chitrakoot|चित्रकूट|ચિત્રકૂટ|IN
+Pushkar|पुष्कर|પુષ્કર|IN
+Kurukshetra|कुरुक्षेत्र|કુરુક્ષેત્ર|IN|Thanesar,थानेसर
+Nabadwip|नवद्वीप|નવદ્વીપ|IN|Navadvip
+Deoghar|देवघर|દેવઘર|IN
+Udupi|उडुपी|ઉડુપી|IN
+Hampi|हम्पी|હમ્પી|IN
+Ghaziabad|गाज़ियाबाद|ગાઝિયાબાદ|IN
+Noida|नोएडा|નોઇડા|IN
+Gurugram|गुरुग्राम|ગુરુગ્રામ|IN|Gurgaon,गुड़गाँव
+Faridabad|फरीदाबाद|ફરીદાબાદ|IN
+Ludhiana|लुधियाना|લુધિયાણા|IN
+Amritsar|अमृतसर|અમૃતસર|IN
+Jalandhar|जालंधर|જલંધર|IN
+Patiala|पटियाला|પટિયાલા|IN
+Chandigarh|चंडीगढ़|ચંદીગઢ|IN
+Ambala|अंबाला|અંબાલા|IN
+Panipat|पानीपत|પાણીપત|IN
+Rohtak|रोहतक|રોહતક|IN
+Hisar|हिसार|હિસાર|IN
+Shimla|शिमला|શિમલા|IN
+Dehradun|देहरादून|દેહરાદૂન|IN
+Jammu|जम्मू|જમ્મુ|IN
+Srinagar|श्रीनगर|શ્રીનગર|IN@Jammu
+Leh|लेह|લેહ|IN
+Agra|आगरा|આગ્રા|IN
+Meerut|मेरठ|મેરઠ|IN
+Bareilly|बरेली|બરેલી|IN
+Aligarh|अलीगढ़|અલીગઢ|IN
+Moradabad|मुरादाबाद|મુરાદાબાદ|IN
+Gorakhpur|गोरखपुर|ગોરખપુર|IN@Uttar Pradesh
+Jhansi|झांसी|ઝાંસી|IN
+Gwalior|ग्वालियर|ગ્વાલિયર|IN
+Jabalpur|जबलपुर|જબલપુર|IN
+Sagar|सागर|સાગર|IN@Madhya Pradesh=Saugor|Saugor
+Ratlam|रतलाम|રતલામ|IN
+Raipur|रायपुर|રાયપુર|IN@Chhattisgarh
+Bilaspur|बिलासपुर|બિલાસપુર|IN@Chhattisgarh
+Ranchi|रांची|રાંચી|IN
+Jamshedpur|जमशेदपुर|જમશેદપુર|IN
+Dhanbad|धनबाद|ધનબાદ|IN
+Muzaffarpur|मुज़फ़्फ़रपुर|મુઝફ્ફરપુર|IN
+Bhagalpur|भागलपुर|ભાગલપુર|IN
+Darbhanga|दरभंगा|દરભંગા|IN
+Jodhpur|जोधपुर|જોધપુર|IN
+Udaipur|उदयपुर|ઉદયપુર|IN@Rajasthan
+Kota|कोटा|કોટા|IN@Rajasthan
+Ajmer|अजमेर|અજમેર|IN
+Bikaner|बीकानेर|બિકાનેર|IN
+Jaisalmer|जैसलमेर|જેસલમેર|IN
+Alwar|अलवर|અલવર|IN
+Bhilwara|भीलवाड़ा|ભીલવાડા|IN
+Chittorgarh|चित्तौड़गढ़|ચિત્તોડગઢ|IN|Chittaurgarh
+Mount Abu|माउंट आबू|માઉન્ટ આબુ|IN|Abu
+Gandhinagar|गांधीनगर|ગાંધીનગર|IN
+Bhavnagar|भावनगर|ભાવનગર|IN
+Jamnagar|जामनगर|જામનગર|IN
+Junagadh|जूनागढ़|જૂનાગઢ|IN
+Porbandar|पोरबंदर|પોરબંદર|IN
+Anand|आणंद|આણંદ|IN
+Nadiad|नडियाद|નડિયાદ|IN
+Dakor|डाकोर|ડાકોર|IN
+Bharuch|भरूच|ભરૂચ|IN|Broach
+Navsari|नवसारी|નવસારી|IN
+Valsad|वलसाड|વલસાડ|IN
+Vapi|वापी|વાપી|IN
+Mehsana|मेहसाणा|મહેસાણા|IN
+Patan|पाटण|પાટણ|IN@Gujarat
+Palanpur|पालनपुर|પાલનપુર|IN
+Surendranagar|सुरेंद्रनगर|સુરેન્દ્રનગર|IN
+Morbi|मोरबी|મોરબી|IN@Gujarat=Morvi|Morvi
+Amreli|अमरेली|અમરેલી|IN
+Gondal|गोंडल|ગોંડલ|IN
+Bhuj|भुज|ભુજ|IN
+Gandhidham|गांधीधाम|ગાંધીધામ|IN
+Godhra|गोधरा|ગોધરા|IN
+Dahod|दाहोद|દાહોદ|IN@Gujarat=Dohad|Dohad
+Thane|ठाणे|થાણે|IN
+Navi Mumbai|नवी मुंबई|નવી મુંબઈ|IN
+Nashik|नासिक|નાસિક|IN|Nasik
+Chhatrapati Sambhajinagar|छत्रपति संभाजीनगर|છત્રપતિ સંભાજીનગર|IN|Aurangabad,औरंगाबाद
+Solapur|सोलापुर|સોલાપુર|IN
+Kolhapur|कोल्हापुर|કોલ્હાપુર|IN
+Amravati|अमरावती|અમરાવતી|IN@Maharashtra
+Akola|अकोला|અકોલા|IN
+Panaji|पणजी|પણજી|IN@Goa=Panjim|Goa,गोवा,ગોવા,Panjim
+Mysuru|मैसूर|મૈસૂર|IN|Mysore
+Mangaluru|मंगलुरु|મેંગલુરુ|IN|Mangalore
+Hubballi|हुबली|હુબલી|IN|Hubli
+Belagavi|बेलगावी|બેલગાવી|IN|Belgaum
+Thiruvananthapuram|तिरुवनंतपुरम|તિરુવનંતપુરમ|IN|Trivandrum
+Kochi|कोच्चि|કોચી|IN|Cochin
+Kozhikode|कोझिकोड|કોઝિકોડ|IN|Calicut
+Thrissur|त्रिशूर|ત્રિશૂર|IN
+Coimbatore|कोयंबटूर|કોઇમ્બતુર|IN
+Madurai|मदुरै|મદુરાઈ|IN
+Tiruchirappalli|तिरुचिरापल्ली|તિરુચિરાપલ્લી|IN|Trichy
+Salem|सेलम|સેલમ|IN
+Puducherry|पुदुचेरी|પુડુચેરી|IN|Pondicherry,Pondichery
+Kanyakumari|कन्याकुमारी|કન્યાકુમારી|IN@Tamil Nadu=Kanniyakumari|Kanniyakumari
+Vijayawada|विजयवाड़ा|વિજયવાડા|IN
+Visakhapatnam|विशाखापत्तनम|વિશાખાપટ્ટનમ|IN|Vizag,Vishakhapatnam
+Guntur|गुंटूर|ગુંટુર|IN
+Nellore|नेल्लोर|નેલ્લોર|IN
+Warangal|वारंगल|વારંગલ|IN
+Bhubaneswar|भुवनेश्वर|ભુવનેશ્વર|IN
+Cuttack|कटक|કટક|IN
+Howrah|हावड़ा|હાવડા|IN
+Asansol|आसनसोल|આસનસોલ|IN
+Siliguri|सिलीगुड़ी|સિલિગુડી|IN
+Guwahati|गुवाहाटी|ગુવાહાટી|IN
+Shillong|शिलांग|શિલોંગ|IN
+Agartala|अगरतला|અગરતલા|IN
+Imphal|इम्फाल|ઇમ્ફાલ|IN
+Aizawl|आइजोल|આઇઝોલ|IN
+Kohima|कोहिमा|કોહિમા|IN
+Itanagar|ईटानगर|ઇટાનગર|IN
+Gangtok|गंगटोक|ગંગટોક|IN
+Kathmandu|काठमांडू|કાઠમંડુ|NP
+Pokhara|पोखरा|પોખરા|NP
+Janakpur|जनकपुर|જનકપુર|NP@Madhesh=Janakpur|Janakpur Dham
+Dhaka|ढाका|ઢાકા|BD
+Chittagong|चटगाँव|ચટગાંવ|BD|Chattogram
+Colombo|कोलंबो|કોલંબો|LK
+Thimphu|थिम्फू|થિમ્ફુ|BT
+Male|माले|માલે|MV
+Karachi|कराची|કરાચી|PK
+Lahore|लाहौर|લાહોર|PK
+Islamabad|इस्लामाबाद|ઇસ્લામાબાદ|PK
+Kabul|काबुल|કાબુલ|AF
+Yangon|यांगून|યાંગોન|MM|Rangoon,रंगून
+Dubai|दुबई|દુબઈ|AE
+Abu Dhabi|अबू धाबी|અબુ ધાબી|AE
+Sharjah|शारजाह|શારજાહ|AE
+Doha|दोहा|દોહા|QA
+Kuwait City|कुवैत सिटी|કુવૈત સિટી|KW|Kuwait,कुवैत
+Manama|मनामा|મનામા|BH|Bahrain,बहरीन
+Muscat|मस्कट|મસ્કત|OM
+Riyadh|रियाद|રિયાધ|SA
+Jeddah|जेद्दा|જેદ્દાહ|SA
+Tehran|तेहरान|તેહરાન|IR
+Baghdad|बगदाद|બગદાદ|IQ
+Jerusalem|यरुशलम|જેરુસલેમ|IL
+Istanbul|इस्तांबुल|ઇસ્તંબુલ|TR
+Cairo|काहिरा|કૈરો|EG
+Nairobi|नैरोबी|નૈરોબી|KE
+Mombasa|मोम्बासा|મોમ્બાસા|KE
+Kampala|कंपाला|કમ્પાલા|UG
+Dar es Salaam|दार एस सलाम|દાર એસ સલામ|TZ
+Johannesburg|जोहान्सबर्ग|જોહાનિસબર્ગ|ZA
+Durban|डरबन|ડરબન|ZA
+Cape Town|केप टाउन|કેપ ટાઉન|ZA
+Lagos|लागोस|લાગોસ|NG
+Port Louis|पोर्ट लुई|પોર્ટ લુઇસ|MU|Mauritius,मॉरिशस
+London|लंदन|લંડન|GB
+Leicester|लेस्टर|લેસ્ટર|GB
+Birmingham|बर्मिंघम|બર્મિંગહામ|GB
+Manchester|मैनचेस्टर|માન્ચેસ્ટર|GB
+Edinburgh|एडिनबरा|એડિનબરા|GB
+Dublin|डबलिन|ડબલિન|IE
+Paris|पेरिस|પેરિસ|FR
+Berlin|बर्लिन|બર્લિન|DE
+Frankfurt am Main|फ्रैंकफर्ट|ફ્રેન્કફર્ટ|DE|Frankfurt
+Munich|म्यूनिख|મ્યુનિક|DE|München
+Hamburg|हैम्बर्ग|હેમ્બર્ગ|DE
+Amsterdam|एम्स्टर्डम|એમ્સ્ટરડેમ|NL
+Brussels|ब्रसेल्स|બ્રસેલ્સ|BE
+Vienna|वियना|વિયેના|AT|Wien
+Zurich|ज़्यूरिख|ઝ્યુરિક|CH|Zürich
+Geneva|जेनेवा|જિનીવા|CH
+Rome|रोम|રોમ|IT|Roma
+Milan|मिलान|મિલાન|IT
+Madrid|मैड्रिड|મેડ્રિડ|ES
+Barcelona|बार्सिलोना|બાર્સેલોના|ES
+Lisbon|लिस्बन|લિસ્બન|PT
+Prague|प्राग|પ્રાગ|CZ
+Budapest|बुडापेस्ट|બુડાપેસ્ટ|HU
+Copenhagen|कोपेनहेगन|કોપનહેગન|DK
+Stockholm|स्टॉकहोम|સ્ટોકહોમ|SE
+Oslo|ओस्लो|ઓસ્લો|NO
+Helsinki|हेलसिंकी|હેલસિંકી|FI
+Athens|एथेंस|એથેન્સ|GR
+Moscow|मॉस्को|મોસ્કો|RU
+Kyiv|कीव|કિવ|UA|Kiev
+Singapore|सिंगापुर|સિંગાપોર|SG
+Kuala Lumpur|कुआलालंपुर|કુઆલાલંપુર|MY
+Bangkok|बैंकॉक|બેંગકોક|TH
+Jakarta|जकार्ता|જકાર્તા|ID
+Denpasar|देनपसार|ડેનપસાર|ID|Bali,बाली,બાલી
+Manila|मनीला|મનિલા|PH
+Ho Chi Minh City|हो ची मिन्ह सिटी|હો ચી મિન્હ સિટી|VN|Saigon
+Hong Kong|हांगकांग|હોંગકોંગ|HK
+Shanghai|शंघाई|શાંઘાઈ|CN
+Beijing|बीजिंग|બેઇજિંગ|CN
+Taipei|ताइपे|તાઇપેઈ|TW
+Seoul|सियोल|સિઓલ|KR
+Tokyo|टोक्यो|ટોક્યો|JP
+Osaka|ओसाका|ઓસાકા|JP
+Sydney|सिडनी|સિડની|AU
+Melbourne|मेलबर्न|મેલબોર્ન|AU
+Brisbane|ब्रिस्बेन|બ્રિસ્બેન|AU
+Perth|पर्थ|પર્થ|AU
+Adelaide|एडिलेड|એડિલેડ|AU
+Auckland|ऑकलैंड|ઓકલેન્ડ|NZ
+Wellington|वेलिंगटन|વેલિંગ્ટન|NZ
+Suva|सुवा|સુવા|FJ|Fiji,फ़िजी
+New York|न्यूयॉर्क|ન્યૂયોર્ક|US
+Jersey City|जर्सी सिटी|જર્સી સિટી|US
+Edison|एडिसन|એડિસન|US@New Jersey
+Boston|बोस्टन|બોસ્ટન|US
+Philadelphia|फ़िलाडेल्फ़िया|ફિલાડેલ્ફિયા|US
+Washington|वॉशिंगटन|વોશિંગ્ટન|US@District of Columbia
+Atlanta|अटलांटा|એટલાન્ટા|US
+Miami|मियामी|માયામી|US
+Chicago|शिकागो|શિકાગો|US
+Detroit|डेट्रॉइट|ડેટ્રોઇટ|US
+Houston|ह्यूस्टन|હ્યુસ્ટન|US
+Dallas|डलास|ડલાસ|US
+Austin|ऑस्टिन|ઓસ્ટિન|US@Texas
+Denver|डेनवर|ડેનવર|US
+Phoenix|फ़ीनिक्स|ફિનિક્સ|US@Arizona
+Los Angeles|लॉस एंजिल्स|લોસ એન્જલસ|US
+San Francisco|सैन फ़्रांसिस्को|સાન ફ્રાન્સિસ્કો|US
+San Jose|सैन होज़े|સેન હોઝે|US@California
+Seattle|सिएटल|સિએટલ|US
+Toronto|टोरंटो|ટોરોન્ટો|CA
+Brampton|ब्रैम्पटन|બ્રેમ્પટન|CA
+Montreal|मॉन्ट्रियल|મોન્ટ્રીયલ|CA
+Vancouver|वैंकूवर|વાનકુવર|CA
+Surrey|सरे|સરે|CA
+Calgary|कैलगरी|કેલગરી|CA
+Edmonton|एडमॉन्टन|એડમોન્ટન|CA
+Mexico City|मेक्सिको सिटी|મેક્સિકો સિટી|MX
+São Paulo|साओ पाउलो|સાઓ પાઉલો|BR
+Rio de Janeiro|रियो डी जनेरियो|રિયો ડી જાનેરો|BR
+Buenos Aires|ब्यूनस आयर्स|બ્યુનોસ આયર્સ|AR
+Lima|लीमा|લિમા|PE
+Bogotá|बोगोटा|બોગોટા|CO
+Port of Spain|पोर्ट ऑफ़ स्पेन|પોર્ટ ઓફ સ્પેન|TT|Trinidad
+Georgetown|जॉर्जटाउन|જ્યોર્જટાઉન|GY|Guyana
+Paramaribo|पारामारिबो|પારામારિબો|SR|Suriname

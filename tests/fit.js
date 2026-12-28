@@ -1,0 +1,58 @@
+/* node fit.js [page.html] "WxH,WxH" [lang] : do the bars and the panel fit in the window, none outside, none on another? */
+const { browser, tab, ready, fail } = require('./kit');
+
+(async () => {
+  const [,,, sizes = '1440x900,390x844,844x390', lng = 'hi'] = process.argv;
+  let wrong = 0;
+  const b = await browser();
+
+  for (const z of sizes.split(',')) {
+    const [w, h] = z.split('x').map(Number), p = await tab(b, { w, h });
+    await ready(p, 'still&nointro');
+    await p.evaluate(l => {
+      UI.setLang(l);
+      UI.mode('g');
+      App.run(5, 1 / 15);
+      UI.pickBody('t', 'Saturn');
+      App.run(4, 1 / 15);
+    }, lng);
+
+    await p.waitForTimeout(200);
+
+    /* a panel is measured where it comes to rest, not while it still moves in */
+    await p.evaluate(() => document.getAnimations().forEach(a => {
+      try {
+        a.finish();
+      } catch (e) {}
+    }));
+
+    const r = await p.evaluate(() => {
+      const o = [], R = e => e.getBoundingClientRect(), q = [...document.querySelectorAll('.top h1,#b-me,#b-place,#u-mode,.tools,.leg,.dock .row>*,.dock .life,.pan')].filter(e => !e.hidden && e.offsetParent !== null && R(e).width > 1);
+      q.forEach((a, i) => {
+        const x = R(a);
+
+        if (x.left < -1 || x.right > innerWidth + 1 || x.bottom > innerHeight + 1 || x.top < -1)
+          o.push('outside ' + (a.id || a.className) + ' ' + [x.left, x.right, x.top, x.bottom].map(Math.round));
+
+        if (a.scrollWidth > a.clientWidth + 2 && !a.matches('.pan,h1,.pl'))
+          o.push('cut ' + (a.id || a.className) + ' ' + a.scrollWidth + '>' + a.clientWidth);
+
+        q.slice(i + 1).forEach(b => {
+          const y = R(b);
+
+          if (x.left < y.right - 1 && x.right > y.left + 1 && x.top < y.bottom - 1 && x.bottom > y.top + 1)
+            o.push((a.id || a.className) + ' on ' + (b.id || b.className));
+        });
+      });
+
+      return o;
+    });
+
+    wrong += r.length + p.errs.length;
+    console.log(z, lng, p.errs.join(' '), r.length ? 'WRONG ' + r.join(' | ') : 'fits');
+    await p.close();
+  }
+
+  await b.close();
+  process.exitCode = wrong ? 1 : 0;
+})().catch(fail);

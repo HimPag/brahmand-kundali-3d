@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.webp binary
+index.html linguist-generated
+vendor/** linguist-vendored
+src/*_data.js linguist-generated
+src/cities.js linguist-generated
