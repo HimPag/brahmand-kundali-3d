@@ -18,7 +18,8 @@ Then came the thought the whole project hangs on. The chart is not really a squa
 4. **Drishti as light.** A belt runs from the graha to the house it looks at. Its inside tells how it works out, its edges tell whose drishti it is.
 5. **Bodies.** Brihat Jataka 1.5 says what the signs look like: two fishes with heads in opposite directions, a couple with a mace and a lute, an archer whose hind part is a horse. Matsya Purana 94 does the same for the nine devas. After these words pictures were made with an AI, and the code turned them into bodies with depth that move and catch the light of the Sun.
 6. **Nakshatras.** 27 seals, drawn line by line after Muhurta Chintamani.
-7. **For everyone.** At last came the birth form, the search for a place, and the hardest small thing of all: which clock was in use in that town on that day.
+7. **For everyone.** Then came the birth form, the search for a place, and the hardest small thing of all: which clock was in use in that town on that day.
+8. **Two questions from the first use.** From which place is the live sky seen? From the place of birth, until you choose another. And from where are the houses counted? From the lagna or from the birth Moon: press the button, and the wheel turns.
 
 ## What went wrong on the way
 

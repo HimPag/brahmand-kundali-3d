@@ -30,9 +30,9 @@ The bodies of the grahas, the gems of the birth chart, the 27 nakshatra seals, t
 
 The rules and descriptions were taken from these books and written down in our own words. The panel of the page names chapter and verse.
 
-- Brihat Parashara Hora Shastra: grahas, signs, dignity, drishti, dasha, ashtakavarga
+- Brihat Parashara Hora Shastra: grahas, signs, dignity, drishti, dasha, ashtakavarga, houses counted from the Moon
 - Brihat Jataka of Varahamihira: forms, colours and natures of the signs
-- Phaladeepika of Mantreshvara: kinds of signs and houses, transits
+- Phaladeepika of Mantreshvara: kinds of signs and houses, transits and the Moon as their chief lagna
 - Muhurta Chintamani, chapter 2 (Khemraj edition with Hindi commentary): nakshatras
 - Matsya Purana 94: the forms of the nine devas
 - Surya Siddhanta 12.31: the order of the paths

@@ -96,7 +96,7 @@
 <rect x="938" y="152" width="214" height="84" rx="12" fill="#0b1122"/>
 <rect x="938" y="152" width="214" height="84" rx="12" fill="#4fdc9c" fill-opacity=".09" stroke="#4fdc9c" stroke-opacity=".75" stroke-width="1.5"/>
 <text x="956" y="182" class="t">Chart</text>
-<text x="956" y="206" class="s">the twelve houses</text>
+<text x="956" y="206" class="s">houses from lagna or Moon</text>
 <rect x="938" y="262" width="214" height="84" rx="12" fill="#0b1122"/>
 <rect x="938" y="262" width="214" height="84" rx="12" fill="#4fdc9c" fill-opacity=".09" stroke="#4fdc9c" stroke-opacity=".75" stroke-width="1.5"/>
 <text x="956" y="292" class="t">Zodiac ring</text>

@@ -6,7 +6,7 @@ A birth chart you can walk around in. Enter a birth (date, time, place) and the 
 
 It is one HTML file. Free, open source, no installation, no account.
 
-![The zodiac ring around the Earth folds into the square birth chart and opens again](docs/media/en/ring-to-chart.webp)
+![The zodiac ring around the Earth folds into the square kundali and opens again](docs/media/en/ring-to-chart.webp)
 
 <!-- After the video is online, put its link here:  **Watch how it was made:** https://youtu.be/… -->
 
@@ -40,7 +40,7 @@ The same thing on the zodiac ring, where you can see the real angles between the
 
 ### See the nature of a sign move
 
-Press **Fire** and the panels of Mesha, Simha and Dhanu burn. **Earth** is layers of rock that hardly move, **Air** is running streams, **Water** is ripples. The same panel lights up movable, fixed and dual signs, water-dwellers and four-footed ones, signs of day and night, kendra and trikona, and the seven natures of the nakshatras.
+Press **Fire** and the panels of Aries, Leo and Sagittarius (Mesha, Simha, Dhanu) burn. **Earth** is layers of rock that hardly move, **Air** is running streams, **Water** is ripples. The same panel lights up movable, fixed and dual signs, water-dwellers and four-footed ones, signs of day and night, kendra and trikona, and the seven natures of the nakshatras.
 
 ![Fire, earth, air and water are lit up one after another](docs/media/en/natures.webp)
 
@@ -62,11 +62,17 @@ Search a city or a village and you get its live sky: which sign is rising there,
 
 When somebody's own chart is open and you press **Transit, live**, the sky is first that of the place of birth. Do they live somewhere else now? Press the name of the place under the clock and search for it. The birth chart stays as it was, the chosen place is remembered with that chart, and one press leads back to the place of birth.
 
-The two small buttons beside the modes, **Lagna** and **Moon**, say from where the houses are counted. With **Moon** the sign in which the Moon stood at birth becomes the first house, in the birth chart, in the live transit and in both together. Grahas and signs stay where they are; the wheel turns and the houses get other numbers. For transits Phaladeepika 26.1 calls the Moon the chief lagna.
-
 ![Asha was born in Jaisalmer, so her live transit starts there; then Dwarka is searched](docs/media/en/place.webp)
 
-Time can run at an hour, a day or a month per second, forwards or backwards, from 1800 to 2100. Here three months go by. Look at Mars in Leo: he walks slowly backwards.
+### Count the houses from the lagna or from the Moon
+
+The two small buttons beside the modes, **Lagna** and **Moon**, say from where the houses are counted. With **Moon** the sign in which the Moon stood at birth becomes the first house, in the birth chart, in the live transit and in both together. Every graha keeps its sign; the wheel turns and the houses get other numbers. What a drishti does there is weighed anew, so its percentage changes too. For transits Phaladeepika 26.1 calls the Moon the chief lagna.
+
+![Moon is pressed: Taurus, where Asha's Moon stands, turns into the first house; the live transit is then counted from there too](docs/media/en/moon.webp)
+
+### Let time run
+
+Time can run at an hour, a day or a month per second, forwards or backwards, from 1800 to 2100. Here three months go by. Look at Mars: in Leo he turns round and walks slowly back into Cancer.
 
 ![A month per second: the Moon races, Saturn hardly moves](docs/media/en/gochar.webp)
 
@@ -87,6 +93,7 @@ Time can run at an hour, a day or a month per second, forwards or backwards, fro
 | `/` | search a place |
 | `N` | your charts |
 | arrows | turn the picture |
+| `+` `-` | nearer, farther |
 | space | stop and start time |
 | `[` `]` | previous and next graha |
 | `Esc` | close |
@@ -106,7 +113,7 @@ One degree has 3,600″. The method: sidereal zodiac with the Lahiri ayanamsa, m
 
 Every panel names the book, chapter and verse it speaks from. These things are ours, and the page says so where they appear:
 
-- the percentage of a drishti: no book gives one, we worked out a way to weigh what the books say;
+- the percentage of a drishti: we found none in any book, so we worked out a way to weigh what the books say;
 - the short sentences about a transit;
 - how a word such as "movable" becomes a movement.
 
@@ -118,7 +125,7 @@ Teachers do not agree on the 5th and 9th drishti of Rahu and Ketu. They are show
 
 Names, dates and times never leave your browser. There is no account, no server of ours, no counting of visitors. The charts you save lie in the storage of your own browser, and you can delete them there.
 
-Only the search for a place uses the internet. It sends the name you type to [Open-Meteo](https://open-meteo.com/), or, for bare numbers, the spot rounded to about a kilometre, so that the right clock can be found. 281 cities are built in and need no internet at all.
+Only the search for a place uses the internet. It sends the name you type to [Open-Meteo](https://open-meteo.com/). For a map link, bare numbers or **Where I am** it sends the spot instead, rounded to about a kilometre, so that the right clock can be found. 281 cities are built in and need no internet at all.
 
 ## How it works
 
