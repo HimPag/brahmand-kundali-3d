@@ -19,13 +19,46 @@ const People = (() => {
         same = (a, b) => Places.far(a, b) < .02;
 
   const okay = x => !!x && typeof x.id === 'string' && isFinite(x.t) && x.t >= T_MIN && x.t <= T_MAX && Array.isArray(x.d) && x.d.length === 5 && x.d.every(isFinite) && Places.okay(x.at);
-  let all = store.get('charts', []), cur = store.get('cur', 'ex'), guest = null;
-  all = Array.isArray(all) ? all.filter(okay) : [];
-  const keep = () => store.set('charts', all), find = id => guest && guest.id === id ? guest : all.find(x => x.id === id) || EX;
+
+  /* the page may be open in several tabs, and the storage belongs to all of them: what another tab has kept or deleted is taken in before the list is shown or changed.
+       a chart that is the same there and here stays the same object, because it may be open */
+  const peek = () => JSON.stringify(store.get('charts', null)),
+        read = () => {
+          const r = store.get('charts', []);
+          return Array.isArray(r) ? r.filter(okay) : [];
+        },
+        born = x => JSON.stringify(Object.assign({}, x, { live: 0 }));
+
+  let all = read(), seen = peek(), cur = store.get('cur', 'ex'), guest = null;
+  const sync = () => {
+    const s = peek();
+
+    if (s === seen || s === 'null') return;
+    seen = s;
+    all = read().map(y => {
+      const z = all.find(x => x.id === y.id);
+
+      if (!z || born(z) !== born(y)) return y;
+
+      if (y.live) z.live = y.live; else delete z.live;
+
+      return z;
+    });
+  };
+
+  const keep = () => {
+          store.set('charts', all);
+          seen = peek();
+        },
+        find = id => guest && guest.id === id ? guest : all.find(x => x.id === id) || EX;
 
   return {
     EX,
-    list: () => (guest ? [guest] : []).concat(all),
+    list() {
+      sync();
+      return (guest ? [guest] : []).concat(all);
+    },
+
     now: () => find(cur),
     find,
     open(id) {
@@ -36,6 +69,7 @@ const People = (() => {
 
     /* a guest is not written down: he is gone when the page is closed */
     save(x, remember) {
+      sync();
       const i = all.findIndex(y => y.id === x.id), was = guest && guest.id === x.id ? guest : all[i];
 
       if (was && was.live && !x.live) x.live = was.live;
@@ -55,6 +89,8 @@ const People = (() => {
 
     kept: x => all.includes(x),
     remove(id) {
+      sync();
+
       if (guest && guest.id === id) guest = null;
       all = all.filter(x => x.id !== id);
       keep();
@@ -77,7 +113,12 @@ const People = (() => {
       if (x.ex)
         store.set('place', p);
       else {
-        if (same(p, x.at)) delete x.live; else x.live = p;
+        sync();
+
+        for (const y of new Set([x, find(x.id)])) if (!y.ex) {
+          if (same(p, y.at)) delete y.live; else y.live = p;
+        }
+
         keep();
       }
 

@@ -717,6 +717,76 @@ const state = p => p.evaluate(() => ({
     is('errors', p.errs, []);
     await p.context().close();
 
+    /* the page open in two tabs: neither loses what the other one has kept */
+    p = await tab(b, { w: 1000, h: 700, lang: 'en' });
+    await ready(p, 'still&nointro');
+    const p2 = await p.context().newPage();
+    p2.on('pageerror', e => p.errs.push(e.message));
+    await p2.route(/^https?:/, r => r.abort());
+    await p2.goto(p.url());
+    await p2.waitForFunction(() => window.ready, null, { timeout: 20000 });
+    const put = (w, id, y) => w.evaluate(([id, y]) => {
+            People.save({
+              id,
+              name: id,
+              d: [y, 2, 3, 4, 5],
+              t: Date.UTC(y, 1, 3, 4, 5),
+              at: Places.city('Puri')
+            }, true);
+
+            UI.openOne(id);
+          }, [id, y]),
+          all = w => w.evaluate(() => [People.list(), JSON.parse(localStorage.getItem('bk3d.charts'))].map(L => L.map(x => x.name).sort().join(' ')));
+
+    await put(p, 'A', 1980);
+    await put(p2, 'B', 1990);
+    is('two tabs: both charts are kept', [await all(p), await all(p2)], [['A B', 'A B'], ['A B', 'A B']]);
+    await p.evaluate(() => People.setPlace(C.x, Places.city('Dwarka')));
+    await put(p2, 'C', 1970);
+    is('two tabs: the place chosen in the other one stays', [
+      await p2.evaluate(() => T(People.place(People.find('A')).n)),
+      await p.evaluate(() => [People.list().includes(C.x), T(People.place(C.x).n)])
+    ], ['Dwarka', [true, 'Dwarka']]);
+
+    await p2.evaluate(() => People.save(Object.assign({}, People.find('A'), {
+      name: 'A2',
+      t: Date.UTC(1981, 1, 3, 4, 5),
+      d: [1981, 2, 3, 4, 5]
+    }), true));
+
+    await p.evaluate(() => People.setPlace(C.x, Places.city('Mathura')));
+    is('two tabs: a change made there is not undone here', [await all(p), await p2.evaluate(() => {
+      People.list();
+      const x = People.find('A');
+      return [x.name, x.d[0], T(People.place(x).n)];
+    })], [['A2 B C', 'A2 B C'], ['A2', 1981, 'Mathura']]);
+
+    await p2.evaluate(() => People.remove('A'));
+    await put(p, 'D', 1960);
+    is(
+      'two tabs: what was deleted does not come back',
+      [await all(p), await all(p2)],
+      [['B C D', 'B C D'], ['B C D', 'B C D']]
+    );
+
+    is('two tabs: errors', p.errs, []);
+    await p.context().close();
+
+    /* a full storage: what cannot be written stays at least until the page is closed */
+    p = await tab(b, { lang: 'en' });
+    await ready(p, 'still&nointro');
+    await put(p, 'Written', 1980);
+    await p.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('full');
+      };
+    });
+
+    await put(p, 'E', 1981);
+    await put(p, 'F', 1982);
+    is('a full storage', [await all(p), p.errs], [['E F Written', 'Written'], []]);
+    await p.context().close();
+
     /* damaged storage: the page opens with the example */
     for (const [w, s] of [['broken JSON', { charts: '[{"id":' }], ['a word', { charts: '"hello"', place: '"x"', recent: '7', cur: '{}' }], ['old or strange charts', {
       charts: JSON.stringify([null, {}, { id: 'a', t: 'x' }, { id: 'b', t: 1e15, d: [1, 1, 1, 1, 1], at: { lat: 1, lon: 1, n: 'x', z: 'Asia/Kolkata' } }, { id: 'c', t: 0, d: [1970, 1, 1, 0, 0], at: { lat: 999, lon: 0, n: 'x', z: 'UTC' } }, { id: 'd', t: 0, d: [1970, 1, 1, 0, 0], at: { lat: 9, lon: 0, n: 'x', z: 'No/Where' } }]),
@@ -758,7 +828,11 @@ const state = p => p.evaluate(() => ({
     await fill(p, { name: 'Here only', d: 1, m: 2, y: 1980, h: 3, mi: 4, ap: 'PM', place: 'Puri' });
     await send(p);
     await p.evaluate(() => App.run(5, 1 / 20));
-    is('without storage a chart is still made', [(await state(p)).name, p.errs], ['Here only', []]);
+    is(
+      'without storage a chart is still made, and stands in the list',
+      [(await state(p)).name, await names(), p.errs],
+      ['Here only', ['Here only'], []]
+    );
   }
 
   await b.close();

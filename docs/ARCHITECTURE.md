@@ -87,6 +87,7 @@ You need these only if you want to change the data. The results are already in `
 - 1,234 cases of place names, map links and clocks;
 - houses counted from the lagna and from the birth Moon, in all three modes, compared with a count made outside the page;
 - from where the live sky is seen: the place of birth, until another place is chosen for this chart, with the birth chart left as it is;
+- the page open in two tabs at once: neither loses the charts and places the other has kept;
 - every name in the picture is pressed, and the right graha, house or belt must answer;
 - no text lies on another one, in every view, in windows from 360 × 640 to 1920 × 1080;
 - every panel in all three languages, with no letter of another script in it;
