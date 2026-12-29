@@ -11,7 +11,7 @@ let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
 let W = Double(a[3])!, H = Double(a[4])!, cfg = WKWebViewConfiguration(); cfg.websiteDataStore = .nonPersistent()
 let v = WKWebView(frame: NSRect(x: 0, y: 0, width: W, height: H), configuration: cfg), d = D(); v.navigationDelegate = d
 let win = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: W, height: H), styleMask: [.borderless], backing: .buffered, defer: false); win.contentView = v
-let u = URL(fileURLWithPath: a[1]); var c = URLComponents(url: u, resolvingAgainstBaseURL: false)!; c.query = "still&nointro"
+let u = URL(fileURLWithPath: a[1]).absoluteURL.standardizedFileURL; var c = URLComponents(url: u, resolvingAgainstBaseURL: false)!; c.query = "still&nointro"
 let steps = [
   "window.ERR=[];addEventListener('error',e=>ERR.push(e.message));for(let i=0;i<800&&!window.ready;i++)await new Promise(r=>setTimeout(r,25));if(!window.ready)return 'wrong: not ready';UI.setLang('en');UI.cta(false);return 'ready after '+Math.round(window.ready)+' ms'",
   /* a birth put into the form */

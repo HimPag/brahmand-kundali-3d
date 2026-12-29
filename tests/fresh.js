@@ -61,7 +61,7 @@ const { browser, tab, ready, fail } = require('./kit');
       console.log('  ', q, s, 'panel written again', await p.evaluate(() => W0), 'times');
     }
 
-    /* the names in the picture, whose words change at every moment while time runs */
+    /* the names in the picture, whose words change at every moment while time runs; a name may have flown on under the finger once, not twice */
     let lo = 0, ln = 0;
     const miss = [];
     await p.evaluate(() => {
@@ -71,7 +71,7 @@ const { browser, tab, ready, fail } = require('./kit');
 
     await p.waitForTimeout(500);
 
-    for (const q of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Rahu', 'Ketu', 'Moon']) {
+    for (const q of ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Rahu', 'Ketu', 'Moon']) for (let again = 0; again < 2; again++) {
       const r = await p.evaluate(q => {
         UI.clear();
         const e = [...document.querySelectorAll('.lb.on')].find(x => x.innerText.split('\n')[0].includes(pName(q)));
@@ -81,8 +81,9 @@ const { browser, tab, ready, fail } = require('./kit');
         return [r.left + r.width / 2, r.top + r.height / 2];
       }, q);
 
-      if (!r) continue;
-      ln++;
+      if (!r) break;
+
+      if (!again) ln++;
       await p.mouse.move(...r);
       await p.mouse.down();
       await p.waitForTimeout(80);
@@ -93,11 +94,15 @@ const { browser, tab, ready, fail } = require('./kit');
       if (g === q) lo++; else miss.push(q + '→' + g);
       await p.evaluate(() => UI.clear());
       await p.waitForTimeout(500);
+
+      if (g === q) break;
     }
 
     console.log('press names in the picture that answered at a day a second', lo, 'of', ln, miss.join(', '));
     console.log('press buttons that answered', ok, 'of', n, '| keyboard focus kept', foc, 'of', fn, '| errors', errs);
-    return b.close();
+    await b.close();
+    process.exitCode = ok < n || foc < fn || lo < ln || ln < 6 || errs.length ? 1 : 0;
+    return;
   }
 
   const r = await p.evaluate(async part => {

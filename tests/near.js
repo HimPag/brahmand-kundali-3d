@@ -21,10 +21,13 @@ const { browser, tab, ready, fail } = require('./kit');
 
     const at = v => toScreen(v, {}), rows = [];
     const inWall = (x, y) => UI.walls().find(w => x > w.x0 + 4 && x < w.x1 - 4 && y > w.y0 + 4 && y < w.y1 - 4);
-    {
-      const w = UI.walls()[0];
 
-      if (!w || !inWall((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2)) say('the check itself does not see the walls');
+    /* every bar and button must be seen by this check (not the title: it is one point small where it has no room) */
+    {
+      const w = UI.walls().filter(w => w.x1 - w.x0 > 20 && w.y1 - w.y0 > 20);
+
+      if (w.length < 4 || w.some(w => !inWall((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2)))
+        say('the check itself does not see the walls');
     }
 
     const list = what === 'nak' ? Array.from({
