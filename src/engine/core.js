@@ -178,6 +178,7 @@ const ICON_PATHS = {
   aim: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   pin: '<path d="M12 21.5c-4-4.6-6.5-8-6.5-11.5a6.5 6.5 0 0 1 13 0c0 3.5-2.5 6.9-6.5 11.5z"/><circle cx="12" cy="10" r="2.4"/>',
+  moon: '<path d="M20 14.6A8.6 8.6 0 1 1 10.2 4a6.9 6.9 0 0 0 9.8 10.6z"/>',
   down: '<path d="m6 9.5 6 6 6-6"/>'
 };
 

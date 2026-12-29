@@ -23,7 +23,19 @@ const Labels = (() => {
           [.6, -1, d],
           [-.6, -1, d]
         ]),
-        ALL = NEAR.concat(FAR);
+        ALL = NEAR.concat(FAR),
+        LAST = ALL.concat([5.8, 7.6, 9.6].flatMap(d => [
+          [1, .4, d],
+          [-1, .4, d],
+          [1, -.6, d],
+          [-1, -.6, d],
+          [.6, 1, d],
+          [-.6, 1, d],
+          [.6, -1, d],
+          [-.6, -1, d],
+          [0, 1, d],
+          [0, -1, d]
+        ]));
 
   function get(id, cls) {
     let q = I.get(id);
@@ -185,16 +197,16 @@ const Labels = (() => {
     const done = [];
 
     for (const q of L) {
-      const lim = b => b.x0 >= 4 && b.x1 <= W - 4 && b.y0 >= 4 && b.y1 <= H - 4, C = q.pts ? q.pts : q.fix ? [[0, 0, 1]] : q.only ? NEAR.slice(0, q.only) : ALL;
-      let best = -1, bb = null, bs = 1e9;
+      const lim = b => b.x0 >= 4 && b.x1 <= W - 4 && b.y0 >= 4 && b.y1 <= H - 4;
+      let C = q.pts ? q.pts : q.fix ? [[0, 0, 1]] : q.only ? NEAR.slice(0, q.only) : ALL, best = -1, bb = null, bs = 1e9;
       const n0 = q.vs ? q.vs.length : 1, v0 = q.vi || 0, nl = n0 - q.sh;
       let last = false;
       const cost = (i, hard) => {
         const c = C[i], b = box(q, c);
 
-        if (!lim(b) && (!q.fix || b.x0 < 0 || b.x1 > W || b.y0 < 0 || b.y1 > H)) return null;
+        if (!lim(b) && (!q.fix || b.x0 < 1 || b.x1 > W - 1 || b.y0 < 1 || b.y1 > H - 1)) return null;
 
-        for (const o of walls) if (hit(b, o, 3)) return null;
+        /* one point: the width is known in whole points only */for (const o of walls) if (hit(b, o, 3)) return null;
 
         for (const o of done) if (hit(b, o, q.fix && o.f ? 1 : 4)) return null;
 
@@ -264,6 +276,11 @@ const Labels = (() => {
           [q.w, q.h] = q.vm[n0 - 1];
           last = true;
           seek();
+
+          if (best < 0 && C === ALL) {
+            C = LAST;
+            seek();
+          }
 
           if (best > -1) use(n0 - 1);
         }

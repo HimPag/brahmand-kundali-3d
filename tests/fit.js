@@ -28,7 +28,7 @@ const { browser, tab, ready, fail } = require('./kit');
     }));
 
     const look = when => p.evaluate(when => {
-      const o = [], R = e => e.getBoundingClientRect(), q = [...document.querySelectorAll('.top h1,#b-me,#b-place,#u-mode,.tools,.leg,.dock .row>*,.dock .life,.pan')].filter(e => !e.hidden && e.offsetParent !== null && R(e).width > 1);
+      const o = [], R = e => e.getBoundingClientRect(), q = [...document.querySelectorAll('.top h1,#b-me,#b-place,#u-mode,#u-from,.tools,.leg,.dock .row>*,.dock .life,.pan')].filter(e => !e.hidden && e.offsetParent !== null && R(e).width > 1);
       q.forEach((a, i) => {
         const x = R(a);
 

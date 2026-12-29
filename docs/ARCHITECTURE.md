@@ -16,7 +16,7 @@ The chart, the ring and the sky are not three scenes. They are the same twelve p
 1. **Place** (`src/places.js`). The typed name is looked for in the 281 built-in cities first, then at Open-Meteo. Google Maps links and pairs of numbers are read on the spot.
 2. **Clock** (`src/places.js`, `src/forms.js`). The browser knows the history of the world's time zones. A birth in Kolkata in 1943, for example, is counted with the clock of the war years, one hour ahead of today's.
 3. **Grahas** (`src/astro.js`, `src/astro_data.js`). For the planets: JPL's mean ellipses plus a small table of what is missing between them and the ephemeris DE441. For the Moon: a series of sines fitted to DE441. Then light time, aberration and precession are applied and the Lahiri ayanamsa is taken off.
-4. **Rules** (`src/engine/`). `chart.js` works out lagna, houses, dignity, dasha and ashtakavarga. `drishti.js` works out which graha looks at which house and weighs the result. The words stand in `texts.js` and `drishti_data.js`.
+4. **Rules** (`src/engine/`). `chart.js` works out lagna, houses, dignity, dasha and ashtakavarga. `drishti.js` works out which graha looks at which house and weighs the result; the first house is `LAG` in `main.js`: the birth lagna, the sign rising now, or the sign of the birth Moon (`S.from`). The words stand in `texts.js` and `drishti_data.js`.
 
 ## What happens for every picture
 
@@ -79,12 +79,13 @@ You need these only if you want to change the data. The results are already in `
 
 ## Checks
 
-`tests/all.sh` opens the finished page in a browser without a window and uses it like a person does. It runs 77 checks, among them:
+`tests/all.sh` opens the finished page in a browser without a window and uses it like a person does. It runs 80 checks, among them:
 
 - charts for every rising sign, and moments when up to eight grahas stand in one sign;
 - no house of the chart is ever without its name, or at least the number of its sign, down to a window of 568 × 320;
 - births from many countries and years, compared with a second calculation that uses other formulas;
 - 1,234 cases of place names, map links and clocks;
+- houses counted from the lagna and from the birth Moon, in all three modes, compared with a count made outside the page;
 - from where the live sky is seen: the place of birth, until another place is chosen for this chart, with the birth chart left as it is;
 - every name in the picture is pressed, and the right graha, house or belt must answer;
 - no text lies on another one, in every view, in windows from 360 × 640 to 1920 × 1080;

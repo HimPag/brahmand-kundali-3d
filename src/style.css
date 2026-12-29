@@ -588,6 +588,23 @@ svg {
   padding: 2px 10px;
   font-size: 13.5px;
 }
+/* beside the three modes: from where the houses are counted */
+#u-mid {
+  position: relative;
+}
+
+#u-from {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 4px;
+}
+
+.bm svg {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  color: var(--gold);
+}
 
 .seg button[aria-checked=true] {
   background: rgba(255,210,122,.17);
@@ -1413,6 +1430,15 @@ summary {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.g2 {
+  max-width: 46%;
+}
+
+.g2 i {
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .g2 b {
@@ -2459,6 +2485,20 @@ summary {
   }
 }
 /* ── narrower ── */
+@media(max-width:1290px) {
+  .tb span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tb {
+    width: 38px;
+    padding: 0;
+  }
+}
+
 @media(max-width:1180px) {
   .pl {
     padding: 3px 9px;
@@ -2503,6 +2543,13 @@ summary {
 }
 /* narrow but not a phone held upright: the clock gets a row of its own */
 @media(max-width:920px) and (min-width:761px),(max-width:760px) and (min-aspect-ratio:5/4) {
+  #u-from {
+    left: 0;
+    right: 0;
+    width: max-content;
+    margin: 0 auto;
+    top: calc(100% + 6px);
+  }
   .dock .row {
     grid-template-columns: auto auto;
     justify-content: space-between;
@@ -2527,6 +2574,21 @@ summary {
     font-size: 14.5px;
   }
   /* two rows: the title with the tools, then who, what, where */
+  #u-mid {
+    display: contents;
+  }
+  #u-from {
+    position: static;
+    margin: 0;
+    grid-area: 3/1/4/4;
+    justify-self: center;
+  }
+  #u-from .seg button {
+    flex: none;
+    min-height: 34px;
+    padding: 2px 16px;
+    font-size: 14px;
+  }
   .top {
     display: grid;
     grid-template-columns: 40px minmax(0,1fr) 40px;
@@ -2770,6 +2832,19 @@ summary {
 }
 /* a phone held sideways, or a very low window: one row above, one row below, the panel at the side */
 @media(max-height:520px) and (min-aspect-ratio:5/4) {
+  #u-mid {
+    display: flex;
+    gap: 6px;
+  }
+  #u-from {
+    position: static;
+    margin: 0;
+  }
+  #u-from .seg button {
+    min-height: 34px;
+    padding: 2px 8px;
+    font-size: 12.5px;
+  }
   .top {
     padding: 6px max(10px,env(safe-area-inset-right)) 2px max(10px,env(safe-area-inset-left));
     gap: 8px;
@@ -2932,7 +3007,7 @@ summary {
   }
 }
 /* a small window lying down: the title is only read aloud; in a very small one the clock gets a row of its own, else the last buttons are cut */
-@media(max-height:520px) and (min-aspect-ratio:5/4) and (max-width:700px) {
+@media(max-height:520px) and (min-aspect-ratio:5/4) and (max-width:920px) {
   .top {
     justify-content: space-between;
   }
@@ -2961,6 +3036,29 @@ summary {
   .seg.big button {
     padding: 2px 7px;
     font-size: 13px;
+  }
+}
+
+@media(max-height:520px) and (min-aspect-ratio:5/4) and (max-width:600px) {
+  #u-mid {
+    position: static;
+    display: block;
+  }
+  #u-from {
+    position: absolute;
+    left: max(10px,env(safe-area-inset-left));
+    top: 50px;
+  }
+  #u-from .seg button {
+    min-height: 30px;
+    padding: 2px 7px;
+  }
+  #ui.pans #u-from {
+    display: none;
+  }
+  .gr {
+    gap: 6px;
+    padding: 6px;
   }
 }
 

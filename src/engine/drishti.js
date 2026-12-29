@@ -57,8 +57,8 @@ function drNature(p, pos, bright) {
 }
 
 /* role of the planet for the rising sign; the nodes give the results of the planets they sit with, else of their sign lord */
-function drRole(c, p) {
-  const L = c.lagna.sign, F = DR_F[L];
+function drRole(c, p, L) {
+  const F = DR_F[L];
 
   if (!drNode(p)) return { v: F[p], k: LORD[L] === p ? 'lord' : DR_YK[L] === p ? 'yk' : '' };
   const x = planet(c, p), w = c.planets.filter(q => q.sign === x.sign && !drNode(q.p)).map(q => q.p);
@@ -86,7 +86,7 @@ function drBuild(o) {
   const make = (layer, pos, bright) => {
     const res = {}, tr = layer === 'tr', W = DR_W[layer];
     pos.forEach(x => {
-      const p = x.p, N = drNature(p, pos, bright), F = drRole(c, p), f0 = { N: N.v, F: F.v }, e = { N, F };
+      const p = x.p, N = drNature(p, pos, bright), F = drRole(c, p, o.lag), f0 = { N: N.v, F: F.v }, e = { N, F };
 
       if (tr) {
         const m = hFrom(moon.sign, x.sign), good = gocharGood(p, m);
@@ -160,7 +160,7 @@ function drReason(o, d, dir, turn) {
 }
 
 function drClause(o, d, k, long) {
-  const P = drP(d.p), L = drS(o.c.lagna.sign), e = d.e, q = drQ, good = d.f[k] > 0, gw = q(good ? 'good' : 'difficult', good ? 'शुभ' : 'अशुभ', good ? 'શુભ' : 'અશુભ');
+  const P = drP(d.p), L = drS(o.lag), e = d.e, q = drQ, good = d.f[k] > 0, gw = q(good ? 'good' : 'difficult', good ? 'शुभ' : 'अशुभ', good ? 'શુભ' : 'અશુભ');
 
   if (k === 'F') {
     const F = e.F;
@@ -323,7 +323,7 @@ function drText(o, d, turn) {
 
 /* why this planet's drishti is good or not — one or two sentences for the top of the panel */
 function drHead(o, p, layer, d) {
-  const q = drQ, P = drP(p), L = drS(o.c.lagna.sign), e = d.e, F = e.F.v, N = e.N.v;
+  const q = drQ, P = drP(p), L = drS(o.lag), e = d.e, F = e.F.v, N = e.N.v;
 
   if (layer === 'tr') {
     const lagH = hFrom(o.c.lagna.sign, d.fs);
@@ -423,7 +423,7 @@ function drHead(o, p, layer, d) {
 
 /* how the percentage adds up */
 function drParts(o, d) {
-  const q = drQ, e = d.e, F = e.F.v, L = drS(o.c.lagna.sign);
+  const q = drQ, e = d.e, F = e.F.v, L = drS(o.lag);
   const fw = F >= 1 ? q('good', 'शुभ', 'શુભ') : F > 0 ? q('partly good', 'कुछ शुभ', 'થોડો શુભ') : F === 0 ? q('neutral', 'सम', 'સમ') : F > -1 ? q('partly difficult', 'कुछ अशुभ', 'થોડો અશુભ') : q('difficult', 'अशुभ', 'અશુભ');
   const nw = {
     ben: q('benefic', 'शुभ ग्रह', 'શુભ ગ્રહ'),

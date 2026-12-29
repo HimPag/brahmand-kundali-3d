@@ -75,6 +75,23 @@ const lang = process.argv[3] || 'gu';
         look(m + ' house ' + h);
       }
 
+      UI.from('m');
+      App.run(3, 1 / 15);
+      look(m + ' by Moon');
+
+      for (const [l, q] of [['t', 'Moon'], ['t', 'Rahu']]) {
+        UI.pickBody(l, q);
+        App.run(.4, 1 / 10);
+        look(m + ' by Moon ' + q);
+      }
+
+      for (const h of [1, 6]) {
+        UI.pickHouse(h);
+        App.run(.3, 1 / 10);
+        look(m + ' by Moon, house ' + h);
+      }
+
+      UI.from('l');
       UI.view('c');
       App.run(3, 1 / 15);
       look(m + ' ring');

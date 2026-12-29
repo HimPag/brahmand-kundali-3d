@@ -7,6 +7,18 @@ const UI = (() => {
   const root = document.getElementById('ui'), E = {};
   let dirty = 0, openL = null;
   const q = (en, hi, gu) => T(L3(en, hi, gu)), src = s => `<span class="src">${esc(s)}</span>`, ic = n => icon(n);
+
+  /* the first house: the lagna, or the sign of the birth Moon */
+  const FROM = [['l', L3('Lagna', 'लग्न से', 'લગ્નથી'), L3(
+    'The sign of the lagna is the first house; in “Transit, live” the sign that rises now',
+    'लग्न की राशि पहला भाव; “गोचर लाइव” में वह राशि जो अभी उग रही है',
+    'લગ્નની રાશિ પહેલો ભાવ; “ગોચર લાઇવ”માં હમણાં ઊગતી રાશિ'
+  )], ['m', L3('Moon', 'चन्द्र से', 'ચંદ્રથી'), L3(
+    'The sign of the birth Moon is the first house, in all three',
+    'जन्म के चन्द्र की राशि पहला भाव, तीनों में',
+    'જન્મના ચંદ્રની રાશિ પહેલો ભાવ, ત્રણેયમાં'
+  )]];
+
   const MODES = [['n', 'Birth chart', 'जन्म', 'જન્મ'], ['g', 'Transit, live', 'गोचर लाइव', 'ગોચર લાઇવ'], ['b', 'Both', 'दोनों', 'બંને']],
         VIEWS = [
           ['k', 'kundali', 'Chart', 'कुंडली', 'કુંડળી'],
@@ -32,9 +44,11 @@ const UI = (() => {
     document.getElementById('cv').setAttribute('aria-label', q('The kundali as a cosmos in space', 'अंतरिक्ष में बनी कुंडली', 'અવકાશમાં બનેલી કુંડળી'));
     document.title = q('Brahmanda Kundali 3D', 'ब्रह्माण्ड कुंडली 3D', 'બ્રહ્માંડ કુંડળી 3D');
     root.innerHTML = `<header class="top"><div class="tl"><h1>${q('Brahmanda Kundali 3D', 'ब्रह्माण्ड कुंडली 3D', 'બ્રહ્માંડ કુંડળી 3D')}<small id="who"></small></h1><div class="pills"><button type="button" class="pl" id="b-me" aria-expanded="false">${ic('user')}<span></span>${ic('down')}</button><button type="button" class="pl" id="b-place" aria-expanded="false">${ic('pin')}<span></span>${ic('search')}</button></div></div>
-      <div id="u-mode">${seg(q('What to show', 'क्या दिखाएँ', 'શું બતાવવું'), MODES.map(m => Object.assign([m[0]], {
+      <div id="u-mid"><div id="u-mode">${seg(q('What to show', 'क्या दिखाएँ', 'શું બતાવવું'), MODES.map(m => Object.assign([m[0]], {
   t: q(m[1], m[2], m[3])
-})), S.mode, 'big')}</div>
+})), S.mode, 'big')}</div><div id="u-from"><div class="seg sm" role="radiogroup" aria-label="${q('Count the houses from', 'भाव कहाँ से गिनें', 'ભાવ ક્યાંથી ગણવા')}">${FROM.map(
+  x => `<button type="button" role="radio" aria-checked="${x[0] === S.from}" data-v="${x[0]}" title="${esc(T(x[2]))}"><span>${esc(T(x[1]))}</span></button>`
+).join('')}</div></div></div>
       <div class="tr"><nav class="tools"><button type="button" class="tb" id="b-list" aria-expanded="false">${ic('list')}<span>${q('Planets', 'ग्रह सूची', 'ગ્રહ યાદી')}</span></button><button type="button" class="tb" id="b-nat" aria-expanded="false">${ic('spark')}<span>${q('Natures', 'स्वभाव', 'સ્વભાવ')}</span></button><button type="button" class="tb" id="b-tour" aria-pressed="false">${ic('tour')}<span>${q('Tour', 'सैर', 'સફર')}</span></button><button type="button" class="tb" id="b-set" aria-expanded="false" aria-label="${q('Settings and help', 'सेटिंग और मदद', 'સેટિંગ અને મદદ')}">${ic('gear')}</button></nav><p class="leg"><i class="ok">${q('benefic', 'शुभ', 'શુભ')}</i><i class="warn">${q('mixed', 'मिश्र', 'મિશ્ર')}</i><i class="risk">${q('malefic', 'पाप', 'પાપ')}</i><i>${q('empty', 'ख़ाली', 'ખાલી')}</i></p></div></header>
       <aside class="pan left" id="p-left" hidden></aside><aside class="pan right" id="p-info" hidden aria-live="polite"></aside>
       <div id="cta" class="cta" hidden></div><div id="cap" class="cap" hidden></div><div id="toast" class="toast" role="status"></div>
@@ -70,6 +84,7 @@ const UI = (() => {
       'b-tour',
       'b-set',
       'u-mode',
+      'u-from',
       'u-view',
       'u-rate'
     ].forEach(i => E[i] = document.getElementById(i));
@@ -78,6 +93,12 @@ const UI = (() => {
       const b = e.target.closest('button');
 
       if (b) mode(b.dataset.v);
+    };
+
+    E['u-from'].onclick = e => {
+      const b = e.target.closest('button');
+
+      if (b) from(b.dataset.v);
     };
 
     E['u-view'].onclick = e => {
@@ -175,16 +196,27 @@ const UI = (() => {
     if (!t) return;
     const nar = phone(), R = E['p-info'], Lf = E['p-left'], ro = !R.hidden, lo = !Lf.hidden && !(nar && asks(openL)), sheet = nar && (ro || lo);
     root.classList.toggle('sheet', sheet);
-    document.documentElement.style.setProperty('--top', t.offsetHeight + 'px');
+    const foot = e => {
+            let y = e.offsetHeight;
+
+            for (let n = e; n && n !== root; n = n.offsetParent) y += n.offsetTop;
+
+            return y;
+          },
+          fr = E['u-from'],
+          low = Math.max(foot(E['u-mode']), fr.offsetLeft < 40 && !nar ? 0 : foot(fr))/* at the side it takes no height from the chart */;
+
+    root.classList.toggle('pans', lo || ro);
+    document.documentElement.style.setProperty('--top', Math.max(t.offsetHeight, low + 8) + 'px');
 
     /* how high the controls reach */
     if (!sheet)
       document.documentElement.style.setProperty('--dock', d.offsetHeight - Math.min(qs('.row', d).offsetTop, E.clock.offsetTop) + 'px');
 
     tight();
-    const mo = E['u-mode'], cd = E.cta, cw = nar || cd.hidden ? 0 : cd.offsetWidth + 16;
+    const cd = E.cta, cw = nar || cd.hidden ? 0 : cd.offsetWidth + 16;
     S.dom = {
-      t: nar ? t.offsetHeight + 4 : mo.offsetTop + mo.offsetHeight + 10,
+      t: nar ? t.offsetHeight + 4 : low + 10,
       b: sheet ? (ro ? R : Lf).offsetHeight + 14 : d.offsetHeight + 4 + (nar && !cd.hidden ? cd.offsetHeight - 6 : 0),
       l: !nar && lo ? Lf.offsetWidth + 16 : (innerWidth - innerHeight + 170) / 2 < cw ? cw : 0/* the first card would stand on the chart: it moves over */,
       r: !nar && ro ? R.offsetWidth + 16 : 0
@@ -210,6 +242,7 @@ const UI = (() => {
       '#b-me',
       '#b-place',
       '#u-mode',
+      '#u-from',
       '.tools',
       '.leg',
       '.dock',
@@ -236,6 +269,46 @@ const UI = (() => {
   };
 
   /* ── choices ── */
+  /* the houses counted from the lagna or from the birth Moon: the wheel turns, grahas and signs stay what they are */
+  function from(v) {
+    stopTour();
+
+    if (v === S.from) return;
+    S.from = v;
+    mark(E['u-from'], v);
+    rise();
+    think(true);
+    panel();
+    frameSel();
+
+    if (openL === 'list') left('list', true);
+    const s = esc(sName(LAG));
+    toast(v === 'm' ? `${ic('moon')} ${q(
+  `From the Moon: ${s}, the sign of the birth Moon, is the first house`,
+  `चन्द्र से: जन्म के चन्द्र की राशि ${s} अब पहला भाव है`,
+  `ચંદ્રથી: જન્મના ચંદ્રની રાશિ ${s} હવે પહેલો ભાવ છે`
+)}` : `${ic('user')} ${S.mode === 'g' ? q(
+  `From the lagna: ${s}, rising now, is the first house`,
+  `लग्न से: अभी उगती राशि ${s} पहला भाव है`,
+  `લગ્નથી: હમણાં ઊગતી રાશિ ${s} પહેલો ભાવ છે`
+) : q(
+  `From the lagna: ${s}, the birth lagna, is the first house`,
+  `लग्न से: जन्म लग्न ${s} अब पहला भाव है`,
+  `લગ્નથી: જન્મ લગ્ન ${s} હવે પહેલો ભાવ છે`
+)}`);
+  }
+
+  /* one line in a panel, when the houses are counted from the Moon; h: also where the sign stands from the lagna */
+  const byMoon = s => S.from !== 'm' ? '' : `<p class="fine bm">${ic('moon')} ${q(
+  `Houses counted from the birth Moon: ${esc(sName(LAG))} is the first.`,
+  `भाव जन्म के चन्द्र से गिने हैं: ${esc(sName(LAG))} पहला भाव है।`,
+  `ભાવ જન્મના ચંદ્રથી ગણ્યા છે: ${esc(sName(LAG))} પહેલો ભાવ છે.`
+)}${s ? ` ${q(
+  `From the birth lagna this sign is house ${hFrom(C.lagna.sign, s)}.`,
+  `जन्म लग्न से गिनें तो यही राशि भाव ${hFrom(C.lagna.sign, s)} है।`,
+  `જન્મ લગ્નથી ગણીએ તો આ જ રાશિ ભાવ ${hFrom(C.lagna.sign, s)} છે.`
+)}` : ''} ${src(S.mode === 'n' ? T(BK.bphs) + ' 74.5–9' : T(BK.ph) + ' 26.1')}</p>`;
+
   function mode(m) {
     stopTour();
 
@@ -888,7 +961,7 @@ const UI = (() => {
         F.day = dms(Math.abs(v), 0);
         F.alt = altTxt(z);
 
-        if (S.mode === 'b') F.b = onBirth(L);
+        if (overB()) F.b = onBirth(L);
 
         if (z.dist) {
           F.km = kmT(z.dist);
@@ -990,7 +1063,7 @@ const UI = (() => {
   function bodyHtml() {
     const { p, layer } = S.sel,
           nat = layer === 'natal',
-          per = S.mode === 'b',
+          per = overB(),
           zn = zoneOf(PLACE.w),
           c = planet(C, p),
           z = POS[p].real,
@@ -1007,7 +1080,7 @@ const UI = (() => {
 
     const comb = nat ? c.combust : !node && p !== 'Sun' && isCombust(p, L, v < 0, POS.Sun.real.lon), u = nat ? null : until(p, S.t), m = hFrom(planet(C, 'Moon').sign, s), good = gocharGood(p, m);
     let t = `<div class="ph">${orb(p)}<div><h2>${esc(pName(p))}</h2><p id="lv-h">${nat ? q('In the birth chart', 'जन्म कुंडली में', 'જન્મ કુંડળીમાં') : ''}</p></div><button type="button" class="ib x" data-a="x" aria-label="${q('Close', 'बंद करें', 'બંધ કરો')}">${ic('x')}</button></div>`;
-    t += `<div class="where"><b id="lv-sg"></b> <span class="big" id="lv-d"></span></div><p class="sub" id="lv-n"></p>`;
+    t += `<div class="where"><b id="lv-sg"></b> <span class="big" id="lv-d"></span></div><p class="sub" id="lv-n"></p>${byMoon(s)}`;
     const fly = S.fly && !nat;
 
     if (!fly) t += nkB(nakN(L), '<em id="lv-pd"></em>');
@@ -1068,8 +1141,7 @@ const UI = (() => {
 
     let t = `<div class="ph"><span class="orb num t-${O.tone}">${h}</span><div><h2>${esc(houseLbl(h))} · ${esc(T(HW[h]))} ${icon(HIC[h])}</h2><p>${esc(sName(s))} ${q('sign', 'राशि', 'રાશિ')} · ${q('lord', 'स्वामी', 'સ્વામી')} ${esc(pName(LORD[s]))}</p></div><button type="button" class="ib x" data-a="x" aria-label="${q('Close', 'बंद करें', 'બંધ કરો')}">${ic('x')}</button></div>`;
     t += `<p class="lead">${esc(T(REF.bhava[h - 1].k))}</p>`;
-
-    if (S.mode === 'g') t += `<p class="fine">${bornHere()}</p>`;
+    t += S.mode === 'g' && !overB() ? `<p class="fine">${bornHere()}</p>` : byMoon(s);
     const nT = O.all.filter(x => x.v > 0), nB = O.all.filter(x => x.v < 0), nm = a => drList(a.map(x => drP(x.p)));
     t += `<div class="clr t-${O.tone}"><b>${q('Why this colour', 'यह रंग क्यों', 'આ રંગ કેમ')}</b> ${!O.all.length ? q(
   'Nobody sits here now, so the panel is calm and blue.',
@@ -1148,7 +1220,7 @@ const UI = (() => {
     t += `<dl class="kv"><div><dt>${q('Deity', 'देवता', 'દેવતા')}</dt><dd>${esc(T(K.d))}${mc('2.1')}</dd></div><div><dt>${q('Nature', 'स्वभाव', 'સ્વભાવ')}</dt><dd>${esc(T(V.n))} (${esc(T(V.n2))}): ${esc(T(V.e))}${mc('2.' + V.v)}</dd></div><div><dt>${q('Good for', 'किस काम का', 'કયા કામનું')}</dt><dd>${esc(T(V.w))}${mc('2.' + V.v)}</dd></div><div><dt>${q('Yoni', 'योनि', 'યોનિ')}</dt><dd>${esc(T(K.o))}${mc(q('2, table', '2, नक्षत्र-चक्र', '2, નક્ષત્ર-ચક્ર'))}</dd></div><div><dt>${q('Lord of its dasha', 'दशा का स्वामी', 'દશાનો સ્વામી')}</dt><dd>${esc(pName(nakLord(n)))}${src(T(BK.bphs) + ' 46.12–14')}</dd></div><div><dt>${q('Where', 'कहाँ', 'ક્યાં')}</dt><dd>${esc(mm((n - 1) * 800))} ${q('to', 'से', 'થી')} ${esc(mm(n * 800, 1))}${lang === 'en' ? '' : q('', ' तक', ' સુધી')}</dd></div></dl>`;
 
     if (bi.length || lg)
-      t += `<h3>${q('Here since birth', 'जन्म से यहाँ', 'જન્મથી અહીં')}</h3><div class="whs">${who(bi, 'n')}${lg ? `<div class="wh"><span class="orb" style="--c:#ffc65c">${ic('home')}</span><span><b>${q('Birth lagna', 'जन्म लग्न', 'જન્મ લગ્ન')}</b><i>${esc(sName(LAG))} ${Math.floor(C.lagna.lon % 30)}° · ${padaT(C.lagna.lon)}</i></span></div>` : ''}</div>`;
+      t += `<h3>${q('Here since birth', 'जन्म से यहाँ', 'જન્મથી અહીં')}</h3><div class="whs">${who(bi, 'n')}${lg ? `<div class="wh"><span class="orb" style="--c:#ffc65c">${ic('home')}</span><span><b>${q('Birth lagna', 'जन्म लग्न', 'જન્મ લગ્ન')}</b><i>${esc(sName(C.lagna.sign))} ${Math.floor(C.lagna.lon % 30)}° · ${padaT(C.lagna.lon)}</i></span></div>` : ''}</div>`;
 
     if (tr.length)
       t += `<h3>${q('Passing through now', 'अभी यहाँ से गुज़र रहे', 'હમણાં અહીંથી પસાર')}</h3><div class="whs">${who(tr, 't')}</div>`;
@@ -1335,9 +1407,14 @@ const UI = (() => {
   '"જન્મ": જન્મની ક્ષણ, સ્થિર. "ગોચર લાઇવ": પસંદ કરેલી જગ્યાનું હમણાંનું આકાશ; ત્યાં જે રાશિ ઊગે છે તે જ પહેલા ભાવમાં રહે છે, તેથી ચક્ર લગભગ દર બે કલાકે એક રાશિ આગળ ફરે છે. શરૂઆતમાં આ જગ્યા જન્મસ્થળ જ છે; બીજેથી જોવું હોય તો ઘડિયાળ નીચે જગ્યાનું નામ દબાવો. "બંને": રત્નો જન્મના ગ્રહો છે, જીવનભર સ્થિર; ચાલતા પિંડ હમણાંનું આકાશ છે.'
 )} ${src(T(BK.ph) + ' 2.29')}</li>
           <li>${q(
-  'Keys: 1 2 3 view, J G D what to show, / place, N charts, arrows turn, space stops time, [ ] next planet, Esc closes.',
-  'कुंजियाँ: 1 2 3 दृश्य, J G D क्या दिखाएँ, / जगह, N कुंडलियाँ, तीर घुमाएँ, स्पेस समय रोके, [ ] अगला ग्रह, Esc बंद करे।',
-  'કીઓ: 1 2 3 દૃશ્ય, J G D શું બતાવવું, / જગ્યા, N કુંડળીઓ, તીર ફેરવે, સ્પેસ સમય રોકે, [ ] આગળનો ગ્રહ, Esc બંધ કરે.'
+  '“Lagna” and “Moon”, beside them: from where the houses are counted. With “Moon” the sign in which the Moon stood at birth becomes the first house, in all three. Planets, signs and the lines of drishti stay the same; the numbers of the houses change, and with them what a drishti means there. For transits Phaladeepika calls the Moon the chief lagna.',
+  'साथ में “लग्न से” और “चन्द्र से”: भाव कहाँ से गिनें। “चन्द्र से” दबाएँ तो जन्म के समय चन्द्र जिस राशि में था वही पहला भाव बन जाती है, तीनों में। ग्रह, राशियाँ और दृष्टि की दिशा वही रहती है; भाव के नंबर बदलते हैं, और उनके साथ दृष्टि का फल भी। गोचर में फलदीपिका चन्द्र लग्न को ही मुख्य कहती है।',
+  'સાથે “લગ્નથી” અને “ચંદ્રથી”: ભાવ ક્યાંથી ગણવા. “ચંદ્રથી” દબાવો તો જન્મ સમયે ચંદ્ર જે રાશિમાં હતો તે જ પહેલો ભાવ બને છે, ત્રણેયમાં. ગ્રહો, રાશિઓ અને દૃષ્ટિની દિશા એ જ રહે છે; ભાવના નંબર બદલાય છે, અને તેની સાથે દૃષ્ટિનું ફળ પણ. ગોચરમાં ફલદીપિકા ચંદ્ર લગ્નને જ મુખ્ય કહે છે.'
+)} ${src(T(BK.ph) + ' 26.1, ' + T(BK.bphs) + ' 74.5–9')}</li>
+          <li>${q(
+  'Keys: 1 2 3 view, J G D what to show, L M by Lagna or Moon, / place, N charts, arrows turn, space stops time, [ ] next planet, Esc closes.',
+  'कुंजियाँ: 1 2 3 दृश्य, J G D क्या दिखाएँ, L M लग्न या चन्द्र से, / जगह, N कुंडलियाँ, तीर घुमाएँ, स्पेस समय रोके, [ ] अगला ग्रह, Esc बंद करे।',
+  'કીઓ: 1 2 3 દૃશ્ય, J G D શું બતાવવું, L M લગ્ન કે ચંદ્રથી, / જગ્યા, N કુંડળીઓ, તીર ફેરવે, સ્પેસ સમય રોકે, [ ] આગળનો ગ્રહ, Esc બંધ કરે.'
 )}</li></ul>
         <h3>${q('How it is reckoned', 'गणना कैसे होती है', 'ગણતરી કેવી રીતે થાય છે')}</h3><ul class="ul"><li>${q(
   'Sidereal zodiac with the Lahiri ayanamsa, mean Rahu and Ketu, each whole sign one house, Vimshottari dasha with a year of 365.25 days. Another programme with other settings can differ a little.',
@@ -1369,7 +1446,7 @@ const UI = (() => {
   'नाम, तारीख़ और समय इस ब्राउज़र से बाहर कभी नहीं जाते: न कोई account, न visitors की गिनती, न हमारा कोई server। सिर्फ़ जगह खोजने पर दो चीज़ें बाहर जाती हैं: लिखा हुआ नाम, या सिर्फ़ नंबर डालने पर लगभग एक किलोमीटर तक गोल की हुई जगह; दोनों Open-Meteo को।',
   'નામ, તારીખ અને સમય આ બ્રાઉઝરની બહાર ક્યારેય જતાં નથી: ન કોઈ account, ન visitors ની ગણતરી, ન અમારું કોઈ server. ફક્ત જગ્યા શોધતી વખતે બે વસ્તુ બહાર જાય છે: લખેલું નામ, અથવા ફક્ત આંકડા નાખતાં લગભગ એક કિલોમીટર સુધી ગોળ કરેલી જગ્યા; બંને Open-Meteo ને.'
 )}</p>
-        <h3>${q('Sources', 'स्रोत', 'સ્રોત')}</h3><p class="fine">${T(BK.bphs)} 3, 4, 26, 46 · ${T(BK.bj)} 1–2 · ${T(BK.ph)} 1, 2.29, 26 · ${T(BK.ss)} 12.31 · ${T(BK.mp)} 94 · ${T(BK.mc)} 2.1–8, 2.58–60 · NASA/JPL Horizons (DE441) · Yale Bright Star Catalogue (JSON: B. Wade, MIT) · NASA Blue Marble · GeoNames, Open-Meteo (CC BY 4.0) · three.js r170 (MIT) · ${q('pictures: Higgsfield', 'चित्र: Higgsfield', 'ચિત્રો: Higgsfield')}</p><p class="fine">${q(
+        <h3>${q('Sources', 'स्रोत', 'સ્રોત')}</h3><p class="fine">${T(BK.bphs)} 3, 4, 26, 46, 74 · ${T(BK.bj)} 1–2 · ${T(BK.ph)} 1, 2.29, 26 · ${T(BK.ss)} 12.31 · ${T(BK.mp)} 94 · ${T(BK.mc)} 2.1–8, 2.58–60 · NASA/JPL Horizons (DE441) · Yale Bright Star Catalogue (JSON: B. Wade, MIT) · NASA Blue Marble · GeoNames, Open-Meteo (CC BY 4.0) · three.js r170 (MIT) · ${q('pictures: Higgsfield', 'चित्र: Higgsfield', 'ચિત્રો: Higgsfield')}</p><p class="fine">${q(
   'A free, open project under the MIT licence. It is made for seeing and learning; the texts are the words of the old books, not advice on health, money or law.',
   'यह मुफ़्त और open source है (MIT licence)। यह देखने और सीखने के लिए बना है; लिखी बातें पुराने ग्रंथों की हैं, सेहत, पैसे या क़ानून की सलाह नहीं।',
   'આ મફત અને open source છે (MIT licence). આ જોવા અને શીખવા માટે બનેલું છે; લખેલી વાતો જૂના ગ્રંથોની છે, આરોગ્ય, પૈસા કે કાયદાની સલાહ નથી.'
@@ -1468,7 +1545,7 @@ const UI = (() => {
       const z = POS[p].real, n = S.mode === 'n', L = n ? planet(C, p).lon : z.lon, s = Math.floor(L / 30) + 1, h = hFrom(LAG, s), v = n ? 0 : RT_V(p), node = p === 'Rahu' || p === 'Ketu', r = !node && (n ? planet(C, p).retro : v < 0), a = qs('#gl-s-' + p, root), d = qs('#gl-d-' + p, root), e = qs('#gl-a-' + p, root);
 
       if (!a) return;
-      const A = `${sName(s)} · ${houseLbl(h)}${r ? ' · ' + q('retro', 'वक्री', 'વક્રી') : ''}`, B = dms(L % 30, n ? 0 : Math.abs(S.rate) > 1 && !S.live ? 0 : p === 'Moon' ? 1 : 0), g = gocharGood(p, hFrom(planet(C, 'Moon').sign, s)), X = S.view === 's' ? altTxt(z) : S.mode !== 'b' ? padaT(L) : g ? q('✓ favourable', '✓ अनुकूल', '✓ અનુકૂળ') : q('✕ unfavourable', '✕ प्रतिकूल', '✕ પ્રતિકૂળ');
+      const A = `${sName(s)} · ${houseLbl(h)}${r ? ' · ' + q('retro', 'वक्री', 'વક્રી') : ''}`, B = dms(L % 30, n ? 0 : Math.abs(S.rate) > 1 && !S.live ? 0 : p === 'Moon' ? 1 : 0), g = gocharGood(p, hFrom(planet(C, 'Moon').sign, s)), X = S.view === 's' ? altTxt(z) : !overB() ? padaT(L) : g ? q('✓ favourable', '✓ अनुकूल', '✓ અનુકૂળ') : q('✕ unfavourable', '✕ प्रतिकूल', '✕ પ્રતિકૂળ');
       const N = nakN(L), f = qs('#gl-n-' + p, root), nk = !n && p === 'Moon' && S.fast && Math.abs(S.rate) > 6e5 ? '' : `${nakSvg(N)}${esc(nkName(N))} · ${nkG(N)}`;
 
       if (f.dataset.n !== (nk && N + lang)) {
@@ -1482,7 +1559,7 @@ const UI = (() => {
 
       if (e.textContent !== X) {
         e.textContent = X;
-        e.className = S.view === 's' || S.mode !== 'b' ? '' : g ? 'ok' : 'risk';
+        e.className = S.view === 's' || !overB() ? '' : g ? 'ok' : 'risk';
       }
     });
   }
@@ -1656,6 +1733,8 @@ const UI = (() => {
     People.open(x.id);
     clear();
     const go = () => {
+      S.from = 'l';
+      mark(E['u-from'], 'l');
       App.openChart(x, 'n');
       mark(E['u-mode'], 'n');
       names();
@@ -2117,6 +2196,10 @@ const UI = (() => {
         mode('g');
       else if ('dD'.includes(k))
         mode('b');
+      else if ('lL'.includes(k))
+        from('l');
+      else if ('mM'.includes(k))
+        from('m');
       else if (k === ' ' && !btn) {
         e.preventDefault();
 
@@ -2353,6 +2436,7 @@ const UI = (() => {
     clear,
     crossed,
     mode,
+    from,
     view,
     jump,
     now,

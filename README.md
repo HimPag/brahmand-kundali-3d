@@ -62,6 +62,8 @@ Search a city or a village and you get its live sky: which sign is rising there,
 
 When somebody's own chart is open and you press **Transit, live**, the sky is first that of the place of birth. Do they live somewhere else now? Press the name of the place under the clock and search for it. The birth chart stays as it was, the chosen place is remembered with that chart, and one press leads back to the place of birth.
 
+The two small buttons beside the modes, **Lagna** and **Moon**, say from where the houses are counted. With **Moon** the sign in which the Moon stood at birth becomes the first house, in the birth chart, in the live transit and in both together. Grahas and signs stay where they are; the wheel turns and the houses get other numbers. For transits Phaladeepika 26.1 calls the Moon the chief lagna.
+
 ![Asha was born in Jaisalmer, so her live transit starts there; then Dwarka is searched](docs/media/en/place.webp)
 
 Time can run at an hour, a day or a month per second, forwards or backwards, from 1800 to 2100. Here three months go by. Look at Mars in Leo: he walks slowly backwards.
@@ -81,6 +83,7 @@ Time can run at an hour, a day or a month per second, forwards or backwards, fro
 |---|---|
 | `1` `2` `3` | chart, zodiac ring, sky |
 | `J` `G` `D` | birth, transit, both together |
+| `L` `M` | houses counted from the lagna, from the birth Moon |
 | `/` | search a place |
 | `N` | your charts |
 | arrows | turn the picture |
@@ -144,7 +147,7 @@ That is the whole build: Python 3, no packages. Change something in `src/`, buil
 To check your change (needs Node.js and `npm install playwright-core`):
 
 ```sh
-tests/all.sh            # 77 checks: births, places, languages, window sizes, words lying on words
+tests/all.sh            # 80 checks: births, places, languages, window sizes, words lying on words
 ```
 
 To put your own copy online for free: fork this repository, then **Settings → Pages → Deploy from a branch → main**.

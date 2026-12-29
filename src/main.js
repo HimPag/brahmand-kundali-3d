@@ -5,7 +5,7 @@
 'use strict';
 const EARTH_IMG = document.getElementById('earth-src');
 
-/* C: the chart that is open. LAG: the sign in the first house: of the birth, or in the live sky the one that rises now at the place.
+/* C: the chart that is open. LAG: the sign in the first house: of the birth, or in the live sky the one that rises now at the place; with S.from='m' the sign of the birth Moon, in every mode.
    PLACE: b = where the chart was born, w = from where the live sky is seen: the same place, until another one is chosen */
 let C = null, LAG = 1;
 
@@ -41,11 +41,13 @@ const HW = [
   L3('losses', 'व्यय', 'વ્યય')
 ];
 
+const MLG = L3('Moon as lagna', 'चन्द्र लग्न', 'ચંદ્ર લગ્ન');
 const HIC = [null, 'user', 'coins', 'flag', 'home', 'child', 'pulse', 'heart', 'hourglass', 'diya', 'brief', 'trend', 'out'];
 
 const S = {
   view: 'k',
   mode: 'n',
+  from: 'l',
   clock: Date.now(),
   live: true,
   rate: 1,
@@ -139,12 +141,14 @@ function goTo(pl) {
   if (S.ready && S.mode !== 'n') travel(go); else go();
 }
 
-/* what rises at the shown place at the shown moment; in the live sky it is the lagna */
+/* what rises at the shown place at the shown moment; in the live sky it is the lagna. Counted from the Moon the sign of the birth Moon is the first house */
+const moonB = () => planet(C, 'Moon');
+
 function rise() {
   const pl = placeNow();
   S.rt = fastT();
   S.asc = AST.asc(S.rt, pl.lat, pl.lon);
-  const l = S.mode === 'g' ? signOf(S.asc) : C.lagna.sign;
+  const l = S.from === 'm' ? moonB().sign : S.mode === 'g' ? signOf(S.asc) : C.lagna.sign;
 
   if (l === LAG) return;
   LAG = l;
@@ -157,7 +161,16 @@ function rise() {
 const bright = t => drBright(AST.lon('Moon', t), AST.lon('Sun', t));
 
 function think(force) {
-  const t = S.t, now = performance.now(), key = [S.mode, LAG, C.id, PL.map(p => POS[p].sign + (p !== 'Sun' && p !== 'Moon' && goesBack(p, t) ? 'r' : '')).join(), lang].join('|');
+  const t = S.t,
+        now = performance.now(),
+        key = [
+          S.mode,
+          S.from,
+          LAG,
+          C.id,
+          PL.map(p => POS[p].sign + (p !== 'Sun' && p !== 'Moon' && goesBack(p, t) ? 'r' : '')).join(),
+          lang
+        ].join('|');
 
   /* a new sign, station or lagna: at once (in fast time four times a second); else soon after a leap in time, and once a second */
   if (!force && now - Eng.at < (key !== Eng.key ? (Math.abs(S.rate) > 3600 && !S.live ? 240 : 0) : Math.abs(t - Eng.t) > 18e5 ? 240 : 900))
@@ -169,8 +182,8 @@ function think(force) {
   Eng.t = t;
   Eng.tr = grahasAt(t);
 
-  /* the live sky alone is read as the chart of a child born here now; together with a birth chart it is read as a transit over that chart */
-  if (S.mode === 'g') {
+  /* the live sky alone is read as the chart of a child born here now; together with a birth chart, or counted from the birth Moon, it is read as a transit over that chart */
+  if (!overB() && S.mode === 'g') {
     Eng.o = { c: passingChart(t, LAG, Eng.tr), lag: LAG, items: Eng.tr, tr: [] };
     Eng.L = { natal: {}, tr: drBuild(Eng.o).natal };
   } else {
@@ -197,6 +210,9 @@ function think(force) {
 }
 
 const layerOf = () => S.mode === 'n' ? 'natal' : 'tr';
+
+/* is the passing sky read over the open birth chart? */
+const overB = () => S.mode === 'b' || S.mode === 'g' && S.from === 'm';
 
 const looks = () => {
   /* the belts to show now */
@@ -1250,8 +1266,12 @@ function update(dt) {
 
   /* the birth lagna, and what rises now */
   const gk = (1 - smooth(0, .3, S.kk));
-  S.g0 = damp(S.g0 || 0, S.mode === 'g' ? 0 : 1, 5, dt);
-  Wheel.gate(0, C.lagna.lon, gk * .9 * S.g0);
+  const gl = S.from === 'm' ? moonB().lon : C.lagna.lon, gw = S.gl === gl;
+
+  if (!gw && (S.g0 || 0) < .03) S.gl = gl;
+  S.g0 = damp(S.g0 || 0, !gw || S.mode === 'g' && S.from !== 'm' ? 0 : 1, gw ? 5 : 12, dt);
+
+  if (S.gl != null) Wheel.gate(0, S.gl, gk * .9 * S.g0);
   S.gk = damp(S.gk || 0, S.mode === 'n' || S.fast ? 0 : 1, 5, dt);
   Wheel.gate(1, S.asc, gk * .75 * S.gk);
   const hiP = sel ? (sel.layer === 'natal' && S.mode === 'b' ? planet(C, sel.p).lon : POS[sel.p].lon) : null;
@@ -1414,7 +1434,7 @@ function touch(dt, both) {
     }));
 
     /* and on the degree of the birth lagna */
-    const k = Wheel.P[LAG].k, l = C.lagna.lon * DEG;
+    const k = Wheel.P[C.lagna.sign].k, l = C.lagna.lon * DEG;
 
     if (k < .02) PL.forEach(p => {
       const d = Math.abs(AST.w180(POS[p].lon - C.lagna.lon));
@@ -1486,7 +1506,7 @@ function labelsNow(now) {
       const tn = Eng.occ[s].tone, far = !chart && g < .5 && o.z > pose.c.p.length() * 1.02;
 
       /* no house of the chart may be without a name: the smaller the chart, the fewer the words; at last the number of the sign alone, as on paper */
-      const nm = `<b>${esc(sName(s))}</b>` + (chart ? ` <em>${s}</em>` : ''), hs = icon(HIC[h]) + esc(T(L3('House', 'भाव', 'ભાવ'))) + ' ' + h, full = `${nm}<small>${hs} · ${esc(T(HW[h]))}</small>`, wide = chart ? pxPer(o.z) * 400 * SC : 0;
+      const nm = `<b>${esc(sName(s))}</b>` + (chart ? ` <em>${s}</em>` : ''), ml = S.from === 'm' && h === 1, hs = icon(ml ? 'moon' : HIC[h]) + esc(T(L3('House', 'भाव', 'ભાવ'))) + ' ' + h, full = `${nm}<small>${hs} · ${esc(T(ml ? MLG : HW[h]))}</small>`, wide = chart ? pxPer(o.z) * 400 * SC : 0;
       Labels.put('s' + s, 'lb-s', {
         html: !chart ? full : wide > 450 ? [full, `${nm}<small>${hs}</small>`, nm] : wide > 385 ? [`${nm}<small>${hs}</small>`, nm] : wide > 255 ? [nm] : [`<em>${s}</em>`],
         short: chart ? `<em>${s}</em>` : '',
@@ -1618,7 +1638,9 @@ function labelsNow(now) {
         });
       };
 
-      if (S.mode !== 'g')
+      if (S.from === 'm')
+        mk('g0', moonB().lon, `<b>${esc(T(MLG))}</b>`, 'au');
+      else if (S.mode !== 'g')
         mk('g0', C.lagna.lon, `<b>${esc(T(L3('Birth lagna', 'जन्म लग्न', 'જન્મ લગ્ન')))}</b>`, 'au');
 
       if (S.mode !== 'n' && !S.fast) mk(

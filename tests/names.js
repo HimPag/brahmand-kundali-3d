@@ -13,7 +13,7 @@ const { browser, tab, ready, fail } = require('./kit');
     const L = await p.evaluate(js => {
       (0, eval)(js);
       window.KEEP = S.sel ? { sel: {...S.sel } } : { house: S.house };
-      const pan = [...document.querySelectorAll('.pan,.dock,.pl,.tools,#u-mode,.cap')].filter(e => !e.hidden && e.offsetParent !== null).map(e => e.getBoundingClientRect());
+      const pan = [...document.querySelectorAll('.pan,.dock,.pl,.tools,#u-mode,#u-from,.cap')].filter(e => !e.hidden && e.offsetParent !== null).map(e => e.getBoundingClientRect());
 
       return Labels.boxes().map(q => {
         const x = (q.x0 + q.x1) / 2, y = (q.y0 + q.y1) / 2, a = q.id[0], r = q.id.slice(1);

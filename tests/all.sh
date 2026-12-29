@@ -25,6 +25,9 @@ node houses.js "$F" rest 390x844,360x640
 node houses.js "$F" rest 844x390,568x320
 node houses.js "$F" sel 1440x900,1024x640,390x844
 node houses.js "$F" sel 360x640,844x390,700x540
+node moon.js "$F" 1366x768
+node moon.js "$F" 390x844
+node moon.js "$F" 844x390
 node lang.js "$F" hi
 node lang.js "$F" en
 node lang.js "$F" gu

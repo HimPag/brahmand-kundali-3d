@@ -52,6 +52,7 @@ const { browser, tab, ready, fail } = require('./kit');
           '#b-me',
           '#b-place',
           '#u-mode',
+          '#u-from',
           '.tools',
           '.leg',
           '#cta',
@@ -179,6 +180,23 @@ const { browser, tab, ready, fail } = require('./kit');
         }
       }
 
+      UI.from('m');
+
+      for (const [m, v] of ['nk', 'gk', 'bk', 'bc']) {
+        UI.mode(m);
+        UI.view(v);
+        App.run(7, 1 / 20);
+        look('by Moon ' + m + v);
+        UI.pickBody('t', PL[(n * 2) % 9]);
+        App.run(3, 1 / 20);
+        look('by Moon ' + m + v + ' ' + S.sel.p);
+        UI.pickHouse(1 + n % 12);
+        App.run(3, 1 / 20);
+        look('by Moon ' + m + v + ' house ' + S.house);
+        UI.clear();
+      }
+
+      UI.from('l');
       UI.mode('g');
       UI.view('c');
       UI.now();
