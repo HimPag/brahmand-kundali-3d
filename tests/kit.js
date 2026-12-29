@@ -29,6 +29,7 @@ const BROWSERS = [
 const browser = () => {
   const exe = BROWSERS.find(x => x && fs.existsSync(x));
 
+  /* the browser itself gets no internet either: Edge would fetch more than 100 MB at every start and leave it half finished in the temp folder */
   if (!exe) {
     console.error('no Chromium browser found: set BROWSER');
     process.exit(2);
@@ -37,7 +38,7 @@ const browser = () => {
   return load().chromium.launch({
     executablePath: exe,
     headless: true,
-    args: ['--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'].concat(process.platform === 'darwin' ? ['--use-angle=metal'] : [])
+    args: ['--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND'].concat(process.platform === 'darwin' ? ['--use-angle=metal'] : [])
   });
 };
 
